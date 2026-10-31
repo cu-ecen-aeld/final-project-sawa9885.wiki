@@ -67,7 +67,7 @@ Buildroot.
 - **Board:** Raspberry Pi 5, 4 GB. The course's supported hardware lists the Raspberry Pi family. The Pi 5 is supported in mainline Buildroot by [`raspberrypi5_defconfig`](https://github.com/buildroot/buildroot/blob/master/configs/raspberrypi5_defconfig), with notes in [`board/raspberrypi/readme.txt`](https://github.com/buildroot/buildroot/blob/master/board/raspberrypi/readme.txt). This project starts from that defconfig in a `BR2_EXTERNAL` tree.
 - **Concentrator:** [Seeed WM1302 LoRaWAN module, SPI, US915](https://wiki.seeedstudio.com/WM1302_module/) (Semtech SX1302 + SX1250) on the Seeed WM1302 Pi HAT, with a 915 MHz antenna.
 - **Test devices:** LoRaWAN soil-sensor nodes I already have, and an existing commercial gateway for comparison.
-- **Other:** 27 W USB-C PD supply, high-endurance microSD, Ethernet.
+- **Other:** USB-C PD supply (27 W official or a laptop charger), 64 GB PNY microSD, Ethernet or Wi-Fi.
 - **Sourcing:** I'm supplying all hardware myself. I don't need any boards from the department.
 
 Two Pi 5 details the build has to handle:
