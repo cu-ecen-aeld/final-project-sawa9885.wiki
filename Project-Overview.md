@@ -69,7 +69,7 @@ Buildroot.
 - **Antennas (915 MHz):** an Antenna Company AC61005 flex antenna for portable development and debugging, and a fiberglass outdoor antenna for range tests and the bench comparison.
 - **Cooling:** the official Raspberry Pi 5 Active Cooler, run open-air (no case).
 - **Test devices:** a SoilData V2 (Rev 1.9) LoRaWAN soil-sensor node, US915, with PHBV and PMMA sensor probes, and an existing commercial gateway for comparison.
-- **Other:** USB-C PD supply (27 W official or a laptop charger), 64 GB PNY microSD, USB microSD reader. Networking is Wi-Fi first (I test while traveling), with a short Ethernet cable as backup and for the DHCP check in issue #1.
+- **Other:** USB-C PD supply (27 W official or a laptop charger), 64 GB PNY microSD, USB microSD reader. Networking is Wi-Fi first (I test while traveling), with a short Ethernet cable as backup. Issue #1's network check was done over Wi-Fi.
 - **Sourcing:** I'm supplying all hardware myself. I don't need any boards from the department.
 
 ### Hardware on hand
@@ -86,7 +86,8 @@ Buildroot.
 |---|---|
 | ![V2 CAD isometric](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-v2-cad-iso.png) | ![V2 CAD section](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-v2-cad-section.png) |
 
-Two Pi 5 details the build has to handle:
+Three Pi 5 details the build has to handle:
+- Current Pi 5 firmware loads `bcm2712-d-rpi-5-b.dtb` on D-stepping boards. Buildroot's `raspberrypi5_defconfig` doesn't install it, and without it our Pi 5 never started Linux, so `aesd_pi5_defconfig` adds it (issue #1).
 - The Pi 5 doesn't support the old sysfs GPIO numbering that Semtech's reset script uses, so the concentrator reset uses libgpiod instead.
 - The HAL needs I2C enabled to read the module's temperature sensor.
 
@@ -125,7 +126,7 @@ Two Pi 5 details the build has to handle:
 
 This gateway is also the starting point for a gateway at my job (BioSensor Solutions, SoilData soil sensors). I use the company's sensor nodes and AWS account only as test equipment. Bring-up notes I wrote for work, for Raspberry Pi OS, are background reading only. No code from them is reused. Everything specific to this course is new work in this repo during the course: the Buildroot image, the Buildroot packages for sx1302_hal and Basics Station, the libgpiod reset, credential provisioning, `gwmon`, and the comparison tests. This project isn't used for any other course.
 
-**AI use:** I used Claude to help draft planning documents: this page, the issues and the diagram. Any code with LLM help carries the course's comment, linking the shared claude.ai chat sessions.
+**AI use:** I used Claude to help draft planning documents: this page, the issues and the diagram. Any code with LLM help carries the course's comment, linking the shared claude.ai chat sessions. Issue #1 (Buildroot base image): https://claude.ai/code/cshk_01CSAPnyaYmJc1hcbrUg8bScPJ4y3B8gaWrv83AucuEYdA.
 
 ## Source Code Organization
 
@@ -133,10 +134,11 @@ All source lives in the individual repo, [cu-ecen-aeld/final-project-sawa9885](h
 - `buildroot/`: Buildroot as a git submodule.
 - `base_external/`: the `BR2_EXTERNAL` tree.
   - `configs/aesd_pi5_defconfig`
-  - `package/sx1302-hal`, `package/basicstation`, `package/gwmon`
-  - `board/pi5/`: the `config.txt` fragment, rootfs overlay, init scripts and post-build script.
+  - `package/sx1302-hal`, `package/basicstation`, `package/gwmon` (added in later issues)
+  - `board/pi5/`: post-build and post-image scripts, the SD card layout (`genimage.cfg.in`), an example `wpa_supplicant.conf`, and later the `config.txt` fragment.
+  - `rootfs_overlay/`: the SSH public key, the dropbear settings (key-only logins) and init scripts such as `S41wifi`.
 - `gwmon/`: the gateway monitor daemon (C, Makefile).
-- `build.sh`, `clean.sh`: build the image from a clean clone.
+- `build.sh`, `clean.sh`, `save_config.sh`: build the image from a clean clone, remove the build output, and save `menuconfig` changes.
 - `docs/`: the block diagram and test results.
 
 The schedule lives in a separate public repo, [final-project-assignment-pi5-lorawan-gateway](https://github.com/sawa9885/final-project-assignment-pi5-lorawan-gateway), which holds only the GitHub Project. Issues are in the individual repo.
