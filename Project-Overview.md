@@ -82,6 +82,10 @@ Buildroot.
 |---|---|---|
 | ![Node closed](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-closed.jpg) | ![Node open](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-open.jpg) | ![Node side](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-side.jpg) |
 
+| SoilData V2 node CAD: enclosure with board | Cross-section (mm): lid, body and board |
+|---|---|
+| ![V2 CAD isometric](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-v2-cad-iso.png) | ![V2 CAD section](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-v2-cad-section.png) |
+
 Two Pi 5 details the build has to handle:
 - The Pi 5 doesn't support the old sysfs GPIO numbering that Semtech's reset script uses, so the concentrator reset uses libgpiod instead.
 - The HAL needs I2C enabled to read the module's temperature sensor.
