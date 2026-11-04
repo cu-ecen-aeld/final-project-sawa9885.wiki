@@ -65,9 +65,11 @@ Buildroot.
 ## Hardware Platform
 
 - **Board:** Raspberry Pi 5, 4 GB. The course's supported hardware lists the Raspberry Pi family. The Pi 5 is supported in mainline Buildroot by [`raspberrypi5_defconfig`](https://github.com/buildroot/buildroot/blob/master/configs/raspberrypi5_defconfig), with notes in [`board/raspberrypi/readme.txt`](https://github.com/buildroot/buildroot/blob/master/board/raspberrypi/readme.txt). This project starts from that defconfig in a `BR2_EXTERNAL` tree.
-- **Concentrator:** [Seeed WM1302 LoRaWAN module, SPI, US915](https://wiki.seeedstudio.com/WM1302_module/) (Semtech SX1302 + SX1250) on the Seeed WM1302 Pi HAT, with a 915 MHz antenna.
-- **Test devices:** LoRaWAN soil-sensor nodes I already have, and an existing commercial gateway for comparison.
-- **Other:** USB-C PD supply (27 W official or a laptop charger), 64 GB PNY microSD, Ethernet or Wi-Fi.
+- **Concentrator:** [Seeed WM1302 LoRaWAN module, SPI, US915](https://wiki.seeedstudio.com/WM1302_module/) (Semtech SX1302 + SX1250) on the Seeed WM1302 Pi HAT. The HAT also carries a Quectel L76K GNSS receiver with its own antenna.
+- **Antennas (915 MHz):** an Antenna Company AC61005 flex antenna for portable development and debugging, and a fiberglass outdoor antenna for range tests and the bench comparison.
+- **Cooling:** the official Raspberry Pi 5 Active Cooler, run open-air (no case).
+- **Test devices:** a SoilData V2 (Rev 1.9) LoRaWAN soil-sensor node, US915, with PHBV and PMMA sensor probes, and an existing commercial gateway for comparison.
+- **Other:** USB-C PD supply (27 W official or a laptop charger), 64 GB PNY microSD, USB microSD reader. Networking is Wi-Fi first (I test while traveling), with a short Ethernet cable as backup and for the DHCP check in issue #1.
 - **Sourcing:** I'm supplying all hardware myself. I don't need any boards from the department.
 
 Two Pi 5 details the build has to handle:
