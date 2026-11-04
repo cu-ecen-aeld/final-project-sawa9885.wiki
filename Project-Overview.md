@@ -72,6 +72,16 @@ Buildroot.
 - **Other:** USB-C PD supply (27 W official or a laptop charger), 64 GB PNY microSD, USB microSD reader. Networking is Wi-Fi first (I test while traveling), with a short Ethernet cable as backup and for the DHCP check in issue #1.
 - **Sourcing:** I'm supplying all hardware myself. I don't need any boards from the department.
 
+### Hardware on hand
+
+| Gateway: Pi 5 + WM1302 Pi HAT, AC61005 antenna, GNSS antenna | Gateway side view: Active Cooler under the HAT |
+|---|---|
+| ![Gateway top](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/gateway-top.jpg) | ![Gateway side](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/gateway-side.jpg) |
+
+| SoilData V2 test node, closed | Node electronics (Rev 1.9) | Probe end that goes in the soil |
+|---|---|---|
+| ![Node closed](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-closed.jpg) | ![Node open](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-open.jpg) | ![Node side](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-side.jpg) |
+
 Two Pi 5 details the build has to handle:
 - The Pi 5 doesn't support the old sysfs GPIO numbering that Semtech's reset script uses, so the concentrator reset uses libgpiod instead.
 - The HAL needs I2C enabled to read the module's temperature sensor.
