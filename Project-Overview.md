@@ -88,15 +88,15 @@ Buildroot.
 
 Three Pi 5 details the build has to handle:
 - Current Pi 5 firmware loads `bcm2712-d-rpi-5-b.dtb` on D-stepping boards. Buildroot's `raspberrypi5_defconfig` doesn't install it, and without it our Pi 5 never started Linux, so `aesd_pi5_defconfig` adds it (issue #1).
-- The Pi 5 doesn't support the old sysfs GPIO numbering that Semtech's reset script uses, so the concentrator reset uses libgpiod instead.
-- The HAL needs I2C enabled to read the module's temperature sensor.
+- The Pi 5 doesn't support the old sysfs GPIO numbering that Semtech's reset script uses (the 40-pin header is the RP1 chip, `gpiochip0`, at sysfs base 569). So `/usr/bin/wm1302-reset.sh` pulses GPIO17 and GPIO5 with libgpiod's `gpioset` instead (issue #2).
+- The HAL needs SPI and I2C enabled: the SX1302 is on `/dev/spidev0.0`, and the module's temperature sensor is at 0x39 on `/dev/i2c-1`. `board/pi5/config.txt` sets `dtparam=spi=on` and `dtparam=i2c_arm=on` (issue #2).
 
 ## Open Source Projects Used
 
 - [Buildroot](https://buildroot.org/), with the Raspberry Pi kernel and firmware it pulls in.
 - [Semtech sx1302_hal](https://github.com/Lora-net/sx1302_hal): concentrator HAL, `lora_pkt_fwd` and test utilities. I'll package it for Buildroot.
 - [LoRa Basics Station](https://github.com/lorabasics/basicstation): the packet forwarder AWS IoT Core for LoRaWAN uses. Its `corecell` platform builds against sx1302_hal. I'll package it for Buildroot.
-- [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/): GPIO character-device access for the concentrator reset. It's already in Buildroot.
+- [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/): GPIO character-device access for the concentrator reset. It's already in Buildroot. The image uses libgpiod 1.6, because the Bootlin stable toolchain has 5.4 kernel headers and Buildroot's `libgpiod2` needs 5.10.
 - [AWS IoT Core for LoRaWAN](https://docs.aws.amazon.com/iot-wireless/latest/developerguide/connect-iot-lorawan.html) is the cloud network server. It's a hosted service, not open source, and not part of the image.
 
 ## Previously Discussed Content
@@ -135,8 +135,8 @@ All source lives in the individual repo, [cu-ecen-aeld/final-project-sawa9885](h
 - `base_external/`: the `BR2_EXTERNAL` tree.
   - `configs/aesd_pi5_defconfig`
   - `package/sx1302-hal`, `package/basicstation`, `package/gwmon` (added in later issues)
-  - `board/pi5/`: post-build and post-image scripts, the SD card layout (`genimage.cfg.in`), an example `wpa_supplicant.conf`, and later the `config.txt` fragment.
-  - `rootfs_overlay/`: the SSH public key, the dropbear settings (key-only logins) and init scripts such as `S41wifi`.
+  - `board/pi5/`: post-build and post-image scripts, the SD card layout (`genimage.cfg.in`), an example `wpa_supplicant.conf`, and `config.txt` (Buildroot's `config_5.txt` plus SPI and I2C).
+  - `rootfs_overlay/`: the SSH public key, the dropbear settings (key-only logins) and init scripts such as `S41wifi`, the `i2c-dev` module list and `wm1302-reset.sh`.
 - `gwmon/`: the gateway monitor daemon (C, Makefile).
 - `build.sh`, `clean.sh`, `save_config.sh`: build the image from a clean clone, remove the build output, and save `menuconfig` changes.
 - `docs/`: the block diagram and test results.
