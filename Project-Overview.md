@@ -86,15 +86,16 @@ Buildroot.
 |---|---|
 | ![V2 CAD isometric](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-v2-cad-iso.png) | ![V2 CAD section](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/hardware/node-v2-cad-section.png) |
 
-Three Pi 5 details the build has to handle:
+Four Pi 5 details the build has to handle:
 - Current Pi 5 firmware loads `bcm2712-d-rpi-5-b.dtb` on D-stepping boards. Buildroot's `raspberrypi5_defconfig` doesn't install it, and without it our Pi 5 never started Linux, so `aesd_pi5_defconfig` adds it (issue #1).
 - The Pi 5 doesn't support the old sysfs GPIO numbering that Semtech's reset script uses (the 40-pin header is the RP1 chip, `gpiochip0`, at sysfs base 569). So `/usr/bin/wm1302-reset.sh` pulses GPIO17 and GPIO5 with libgpiod's `gpioset` instead (issue #2).
 - The HAL needs SPI and I2C enabled: the SX1302 is on `/dev/spidev0.0`, and the module's temperature sensor is at 0x39 on `/dev/i2c-1`. `board/pi5/config.txt` sets `dtparam=spi=on` and `dtparam=i2c_arm=on` (issue #2).
+- Semtech's tools run `./reset_lgw.sh` from the current directory. The `sx1302-hal` package patches them to find it in PATH and installs a `/usr/bin/reset_lgw.sh` that calls `wm1302-reset.sh` (issue #3).
 
 ## Open Source Projects Used
 
 - [Buildroot](https://buildroot.org/), with the Raspberry Pi kernel and firmware it pulls in.
-- [Semtech sx1302_hal](https://github.com/Lora-net/sx1302_hal): concentrator HAL, `lora_pkt_fwd` and test utilities. I'll package it for Buildroot.
+- [Semtech sx1302_hal](https://github.com/Lora-net/sx1302_hal): concentrator HAL, `lora_pkt_fwd` and test utilities. Packaged for Buildroot as `base_external/package/sx1302-hal`, pinned to V2.1.0 (issue #3).
 - [LoRa Basics Station](https://github.com/lorabasics/basicstation): the packet forwarder AWS IoT Core for LoRaWAN uses. Its `corecell` platform builds against sx1302_hal. I'll package it for Buildroot.
 - [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/): GPIO character-device access for the concentrator reset. It's already in Buildroot. The image uses libgpiod 1.6, because the Bootlin stable toolchain has 5.4 kernel headers and Buildroot's `libgpiod2` needs 5.10.
 - [AWS IoT Core for LoRaWAN](https://docs.aws.amazon.com/iot-wireless/latest/developerguide/connect-iot-lorawan.html) is the cloud network server. It's a hosted service, not open source, and not part of the image.
@@ -126,7 +127,7 @@ Three Pi 5 details the build has to handle:
 
 This gateway is also the starting point for a gateway at my job (BioSensor Solutions, SoilData soil sensors). I use the company's sensor nodes and AWS account only as test equipment. Bring-up notes I wrote for work, for Raspberry Pi OS, are background reading only. No code from them is reused. Everything specific to this course is new work in this repo during the course: the Buildroot image, the Buildroot packages for sx1302_hal and Basics Station, the libgpiod reset, credential provisioning, `gwmon`, and the comparison tests. This project isn't used for any other course.
 
-**AI use:** I used Claude to help draft planning documents: this page, the issues and the diagram. Any code with LLM help carries the course's comment, linking the shared claude.ai chat sessions. Issue #1 (Buildroot base image): https://claude.ai/code/cshk_01CSAPnyaYmJc1hcbrUg8bScPJ4y3B8gaWrv83AucuEYdA.
+**AI use:** I used Claude to help draft planning documents: this page, the issues and the diagram. Any code with LLM help carries the course's comment, linking the shared claude.ai chat sessions. Issue #1 (Buildroot base image): https://claude.ai/code/cshk_01CSAPnyaYmJc1hcbrUg8bScPJ4y3B8gaWrv83AucuEYdA. Issue #2 (SPI, I2C and WM1302 reset): https://claude.ai/code/cshk_01CSAPnvczn7U1rhz8Wn7mvALHP1X5aHUucnKHJGvS8E1v. Issue #3 (sx1302_hal package and `lora_pkt_fwd`): https://claude.ai/code/cshk_01CSAPnwU8kGpRLfK6nchbsXUG2a95em6aXdDoBJsXAhS9. The README's AI use table lists them all.
 
 ## Source Code Organization
 
@@ -134,12 +135,13 @@ All source lives in the individual repo, [cu-ecen-aeld/final-project-sawa9885](h
 - `buildroot/`: Buildroot as a git submodule.
 - `base_external/`: the `BR2_EXTERNAL` tree.
   - `configs/aesd_pi5_defconfig`
-  - `package/sx1302-hal`, `package/basicstation`, `package/gwmon` (added in later issues)
+  - `package/sx1302-hal`: Semtech's HAL, `lora_pkt_fwd` and `util_chip_id`, a `reset_lgw.sh` that calls `wm1302-reset.sh`, and the US915 sub-band 2 `global_conf.json` (issue #3).
+  - `package/basicstation`, `package/gwmon` (added in later issues)
   - `board/pi5/`: post-build and post-image scripts, the SD card layout (`genimage.cfg.in`), an example `wpa_supplicant.conf`, and `config.txt` (Buildroot's `config_5.txt` plus SPI and I2C).
   - `rootfs_overlay/`: the SSH public key, the dropbear settings (key-only logins) and init scripts such as `S41wifi`, the `i2c-dev` module list and `wm1302-reset.sh`.
 - `gwmon/`: the gateway monitor daemon (C, Makefile).
 - `build.sh`, `clean.sh`, `save_config.sh`: build the image from a clean clone, remove the build output, and save `menuconfig` changes.
-- `docs/`: the block diagram and test results.
+- `docs/`: the block diagram and test results, such as `docs/issue3-rx-test.md` (concentrator receive test, with RSSI and SNR).
 
 The schedule lives in a separate public repo, [final-project-assignment-pi5-lorawan-gateway](https://github.com/sawa9885/final-project-assignment-pi5-lorawan-gateway), which holds only the GitHub Project. Issues are in the individual repo.
 
