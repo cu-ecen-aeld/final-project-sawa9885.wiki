@@ -18,12 +18,12 @@ This project builds an 8-channel LoRaWAN gateway from a Raspberry Pi 5 and a See
 | 2 | The WM1302 brought up from that image. The Semtech HAL and packet forwarder receive uplinks from a real node on the bench | Done (issues [#2](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/2), [#3](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/3), [#12](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/12)) |
 | 3 | LoRa Basics Station connected to AWS IoT Core for LoRaWAN, with node uplinks visible in AWS | Done (issue [#4](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/4)) |
 | 4 | `gwmon`, a daemon that restarts the forwarder if it dies, feeds `/dev/watchdog`, and serves a status report (uplink count, time since the last uplink, concentrator temperature, uptime) on TCP port 9000 | Done (issues [#6](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/6), [#7](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/7)) |
-| 5 | A bench comparison against the existing commercial gateway: packet counts, RSSI and SNR from the same node over the same period | **Not done.** It is a stretch goal now (issue [#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8)) and was not started |
+| 5 | A bench comparison against the existing commercial gateway: packet counts, RSSI and SNR from the same node over the same period | **Not done.** It became a stretch goal, issue [#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8), which was closed as not planned |
 | 6 | Added in Sprint 3, following advice from the Nov 18 code review: zero-touch provisioning. Flash a card, power the gateway on, and it registers itself in AWS and connects | Done (issue [#10](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/10)) |
 
-**Stretch goals: none was built.** They are open issues with the `stretch goal` label, for after the course:
+**Stretch goals: none was built.** They are issues with the `stretch goal` label:
 
-- [#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8) Bench comparison with the reference gateway.
+- [#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8) Bench comparison with the reference gateway. Closed as not planned.
 - [#11](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/11) Sensor readings reach the SoilData API through this gateway.
 - [#13](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/13) Publish gateway health to AWS IoT Core.
 - [#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14) Read-only root filesystem with a writable data partition.

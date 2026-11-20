@@ -24,6 +24,8 @@ The video demonstrates:
 
 Notes for recording:
 
+- The in-class demo runs on a phone hotspot, with the Pi on Wi-Fi. [docs/demo-day.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md) has the rehearsal, what may fail on Wi-Fi, the fallbacks and the demo-day checklist.
+
 - The Pi in the demo is already registered in AWS from the issue #10 tests. A freshly flashed card gives the same gateway record a new certificate, so step 4 still shows a first boot that asks the provisioning function, but the gateway's name is already in the console's list before the boot. The video should say so.
 - The test node only transmits when it is triggered, and it transmits at 0 dBm because of a fault on that board. Its RSSI is not a range figure.
 - No secret, key, certificate, Wi-Fi detail, AWS account number or endpoint host name may be on screen. Station's log and the AWS console both show account-specific endpoint names: crop or blur them.
