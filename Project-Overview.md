@@ -175,6 +175,7 @@ All source lives in the individual repo, [cu-ecen-aeld/final-project-sawa9885](h
 - `scripts/`: `flash-gateway.ps1`, which writes a card and its secret from Windows, and its test.
 - `build.sh`, `clean.sh`, `save_config.sh`: build the image from a clean clone, remove the build output, and save `menuconfig` changes.
 - `docs/`: the block diagram, the AWS setup steps, and one results page per issue with its logs under `docs/logs/`.
+  - [Bring-up guide: Buildroot on a current Raspberry Pi 5 (D0 stepping)](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/pi5-buildroot-bringup.md) (issue #16, extra credit): why Buildroot's stock `raspberrypi5_defconfig` image did not boot our Rev 1.1 board, what fixed it (the FAT boot sector's hidden-sectors field, proven on the board), how to check a board's stepping and bootloader, and what to change.
 
 The schedule lives in a separate public repo, [final-project-assignment-pi5-lorawan-gateway](https://github.com/sawa9885/final-project-assignment-pi5-lorawan-gateway), which holds only the GitHub Project. Issues are in the individual repo.
 
