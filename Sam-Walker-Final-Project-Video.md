@@ -20,7 +20,7 @@ The video demonstrates:
 | 6 | 5:15, 60 s | **An uplink reaches AWS.** The test node sends an uplink. The AWS IoT MQTT test client shows the message with this gateway's EUI, RSSI and SNR in its metadata, and `uplinks` in the status line goes up by one. | [docs/issue4-basicstation-aws.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue4-basicstation-aws.md), section 3 |
 | 7 | 6:15, 75 s | **gwmon restarts Basics Station.** `kill -9 $(pidof station)` on the Pi. `grep gwmon /var/log/messages` shows the exit and the restart, the status line shows `station_restarts=1`, and Station is connected again a few seconds later. | docs/issue7-gwmon-v2.md, "`kill -9` of Station" |
 | 8 | 7:30, 60 s | **The watchdog resets a dead gateway.** `kill -9 $(pidof gwmon)`. About 10 s later the Pi resets by itself, boots, and is Connected again with nobody touching it. | [docs/issue6-gwmon.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue6-gwmon.md) |
-| 9 | 8:30, 30 s | **What was not built.** The stretch goals (bench comparison with the commercial gateway, read-only root filesystem, health published to AWS, remote shell, the path into the SoilData API), and the two or three challenges below that cost the most time. | [Project Overview](Project-Overview) |
+| 9 | 8:30, 30 s | **Also delivered, and what was not built.** The health report in the AWS IoT MQTT test client (issue #13) and an SSH session through a secure tunnel (issue #15); then the Future Work of the Project Overview (bench comparison, readings into the company backend, read-only root filesystem, Wi-Fi on a hotspot), and the two or three challenges below that cost the most time. | [Project Overview](Project-Overview) |
 
 Notes for recording:
 

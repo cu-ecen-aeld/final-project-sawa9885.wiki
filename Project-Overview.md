@@ -1,39 +1,38 @@
 # Project Overview
 
-This page was updated at the end of Sprint 3 (issue #9) to describe what was built. Where the result differs from the first plan, the text says so.
+This page describes what was delivered at the end of the course. Work that was planned but not finished is listed only under [Future Work](#future-work).
 
 ## Overview
 
 **Raspberry Pi 5 LoRaWAN gateway on a custom Buildroot image.**
 
-This project builds an 8-channel LoRaWAN gateway from a Raspberry Pi 5 and a Seeed WM1302 concentrator module (Semtech SX1302). The gateway runs on a custom Buildroot Linux image. It hears uplinks from LoRaWAN soil-sensor nodes and forwards them to AWS IoT Core for LoRaWAN using LoRa Basics Station. A small C daemon, `gwmon`, keeps it running unattended. It starts and supervises Basics Station, feeds the hardware watchdog, and reports gateway health over a TCP socket. A flashed gateway registers itself in AWS the first time it boots, so the only per-gateway step is flashing a card.
+This project builds an 8-channel LoRaWAN gateway from a Raspberry Pi 5 and a Seeed WM1302 concentrator module (Semtech SX1302). The gateway runs a custom Buildroot Linux image. It hears uplinks from LoRaWAN soil-sensor nodes and forwards them to AWS IoT Core for LoRaWAN with LoRa Basics Station. A C daemon, `gwmon`, keeps it running unattended: it starts and supervises Basics Station, feeds the hardware watchdog, reports gateway health on a TCP port and publishes the same report to AWS IoT Core. A flashed card registers the gateway in AWS at its first boot, so the only per-gateway step is flashing a card, and a support engineer can open an SSH session to the gateway through AWS IoT secure tunneling without any open port on its network.
 
-**Motivation.** I work on a LoRaWAN soil-sensing system. Today its nodes report through a commercial outdoor gateway that cost about $880. The same SX1302 radio on a Pi 5 costs about $170 in parts, and we would own the whole software stack. This project tests whether a gateway built that way can run unattended. It also covers what this course teaches: a reproducible Buildroot image, userspace access to SPI, I2C and GPIO hardware, and long-running daemons.
+**Motivation.** I work on a LoRaWAN soil-sensing system. Its nodes report through a commercial outdoor gateway that cost about $880. The same SX1302 radio on a Pi 5 costs about $170 in parts, and we would own the whole software stack. This project tests whether a gateway built that way can run unattended. It also covers what this course teaches: a reproducible Buildroot image, userspace access to SPI, I2C and GPIO hardware, and long-running daemons.
 
-**Goals, and what became of them**
+### What was delivered
 
-| # | Goal | Result |
-|---|---|---|
-| 1 | A Buildroot image for the Pi 5 that builds from a clean clone with one script and boots with networking and SSH | Done (issues [#1](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/1), [#5](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/5), [#9](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/9)) |
-| 2 | The WM1302 brought up from that image. The Semtech HAL and packet forwarder receive uplinks from a real node on the bench | Done (issues [#2](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/2), [#3](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/3), [#12](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/12)) |
-| 3 | LoRa Basics Station connected to AWS IoT Core for LoRaWAN, with node uplinks visible in AWS | Done (issue [#4](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/4)) |
-| 4 | `gwmon`, a daemon that restarts the forwarder if it dies, feeds `/dev/watchdog`, and serves a status report (uplink count, time since the last uplink, concentrator temperature, uptime) on TCP port 9000 | Done (issues [#6](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/6), [#7](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/7)) |
-| 5 | A bench comparison against the existing commercial gateway: packet counts, RSSI and SNR from the same node over the same period | **Not done.** It became a stretch goal, issue [#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8), which was closed as not planned |
-| 6 | Added in Sprint 3, following advice from the Nov 18 code review: zero-touch provisioning. Flash a card, power the gateway on, and it registers itself in AWS and connects | Done (issue [#10](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/10)) |
+| Feature | Issues |
+|---|---|
+| A Buildroot image for the Pi 5 that builds from a clean clone with `./build.sh` and boots with Ethernet, Wi-Fi (from a file on the card) and SSH with key-only logins. A fresh clone built in 37 minutes with no download cache | [#1](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/1), [#5](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/5), [#9](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/9) |
+| The WM1302 brought up from the image: SPI and I2C, a libgpiod reset for the Pi 5, Semtech's HAL packaged for Buildroot, and node uplinks received with RSSI and SNR | [#2](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/2), [#3](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/3), [#12](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/12) |
+| LoRa Basics Station packaged for Buildroot and connected to AWS IoT Core for LoRaWAN; a node's uplink shows in AWS with this gateway in its metadata; reconnects after the Ethernet cable is pulled | [#4](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/4) |
+| `gwmon`: TCP status server on port 9000 and hardware watchdog (version 1), then supervision of Basics Station with restart backoff, and gateway health in the status line: uplinks, time since the last uplink, concentrator temperature, restart count (version 2) | [#6](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/6), [#7](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/7) |
+| Zero-touch provisioning: `flash-gateway.ps1` writes the card and a per-card secret; at first boot the gateway asks a provisioning function in AWS, which registers it and returns its certificate. Connected about 30 s after power-on, with nothing typed | [#10](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/10) |
+| Gateway health published to AWS IoT Core every 5 minutes (gwmon 2.1), with its own certificate; the publish can never delay the watchdog | [#13](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/13) |
+| Remote shell through AWS IoT secure tunneling: the AWS IoT Device Client, built for tunneling only, runs with its own certificate; SSH to the gateway worked from a laptop on another network | [#15](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/15) |
+| A bring-up guide for Buildroot on a current Pi 5, with each fix reproduced on the board | [#16](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/16) |
+| `scripts/register-node.sh`, which registers a LoRaWAN node in AWS (the key from a hidden prompt, never printed), and `scripts/station-log-node.sh`. Tested on the host and against AWS with a throwaway device | [#11](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/11) (closed as not planned: see Future Work) |
 
-**Stretch goals: none was built.** They are issues with the `stretch goal` label:
+The whole delivered set was checked together on 2026-11-21: one image with all of the above, flashed to a card, booted with nothing typed, provisioned itself, connected to AWS, published its health report, connected its tunnel client, and passed one uplink from the test node to AWS ([docs/issue9-final-check.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue9-final-check.md)).
 
-- [#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8) Bench comparison with the reference gateway. Closed as not planned.
-- [#11](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/11) Sensor readings reach the SoilData API through this gateway.
-- [#13](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/13) Publish gateway health to AWS IoT Core.
-- [#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14) Read-only root filesystem with a writable data partition.
-- [#15](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/15) Remote shell through AWS IoT secure tunneling.
-
-The first plan also named an LTE modem for sites without a network. That was dropped and has no issue.
+**Read-only root filesystem (issue [#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14)):** in progress, not part of the delivered image yet.
 
 ### Block diagram
 
 ![Hardware and connectivity block diagram](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/block-diagram.svg)
+
+The drawing above shows the hardware, Basics Station, gwmon and zero-touch provisioning. The health report and the secure-tunneling client came later and are shown only in the diagram below.
 
 ```mermaid
 flowchart LR
@@ -44,9 +43,10 @@ flowchart LR
         wm["Seeed WM1302 on Pi HAT<br/>SX1302 + SX1250<br/>STTS751 temperature sensor"]
         subgraph pi["Raspberry Pi 5 · Buildroot 2026.02.3 image"]
             prov["gateway-provision<br/>(first boot only)"]
-            mon["gwmon daemon<br/>status on TCP 9000"]
+            mon["gwmon 2.1<br/>status on TCP 9000<br/>health report via mosquitto_pub"]
             bs["LoRa Basics Station 2.0.6<br/>(with its own sx1302_hal)"]
             hal["sx1302_hal tools<br/>util_chip_id, lora_pkt_fwd"]
+            tun["AWS IoT Device Client<br/>(secure tunneling only)"]
             wdt["/dev/watchdog"]
         end
     end
@@ -54,8 +54,9 @@ flowchart LR
     laptop["Dev laptop<br/>flash-gateway.ps1, SSH, nc to TCP 9000"]
     net["Ethernet / Wi-Fi<br/>to the Internet"]
     fn["Provisioning function<br/>(AWS Lambda)"]
-    al["Allow-list of secret fingerprints<br/>(DynamoDB table, a stand-in)"]
+    al["Allow-list of secret fingerprints<br/>(DynamoDB table)"]
     aws["AWS IoT Core for LoRaWAN<br/>(CUPS and LoRaWAN network server)"]
+    iot["AWS IoT Core<br/>(MQTT, secure tunneling)"]
     mqtt["AWS IoT MQTT test client<br/>(verification)"]
     psu["27 W USB-C PD supply"]
 
@@ -68,19 +69,21 @@ flowchart LR
     hal -- "reads the EUI" --> wm
     prov -- "HTTPS: EUI + secret" --> net
     bs -- "CUPS over HTTPS, LNS over WebSocket/TLS" --> net
+    mon -- "health report, MQTT over TLS" --> net
+    tun -- "tunnel to SSH, over TLS" --> net
     net --> fn
     net --> aws
+    net --> iot
     fn -- "consume fingerprint" --> al
     fn -- "register gateway, create certificate" --> aws
     aws --> mqtt
+    iot --> mqtt
     laptop -- "flashes" --> sd
-    laptop -- "record fingerprint" --> al
+    laptop -- "records fingerprint" --> al
     laptop -- "SSH / status port" --> pi
     sd --> pi
     psu --> pi
 ```
-
-The first plan's diagram had a reference commercial gateway hearing the same uplinks. That comparison was not run (issue #8), so it is no longer drawn.
 
 ## Target Build System
 
@@ -89,11 +92,11 @@ Buildroot, release `2026.02.3` (the `2026.02.x` long-term support branch), as a 
 ## Hardware Platform
 
 - **Board:** Raspberry Pi 5, 4 GB, Rev 1.1. The course's supported hardware lists the Raspberry Pi family. The Pi 5 is supported in mainline Buildroot by [`raspberrypi5_defconfig`](https://github.com/buildroot/buildroot/blob/master/configs/raspberrypi5_defconfig), with notes in [`board/raspberrypi/readme.txt`](https://github.com/buildroot/buildroot/blob/master/board/raspberrypi/readme.txt). This project starts from that defconfig in a `BR2_EXTERNAL` tree.
-- **Concentrator:** [Seeed WM1302 LoRaWAN module, SPI, US915](https://wiki.seeedstudio.com/WM1302_module/) (Semtech SX1302 + SX1250) on the Seeed WM1302 Pi HAT. The HAT also carries a Quectel L76K GNSS receiver with its own antenna. The image does not use the GNSS receiver.
-- **Antennas (915 MHz):** an Antenna Company AC61005 flex antenna, and a fiberglass outdoor antenna bought for range tests. All tests were on the bench. No range test was run.
+- **Concentrator:** [Seeed WM1302 LoRaWAN module, SPI, US915](https://wiki.seeedstudio.com/WM1302_module/) (Semtech SX1302 + SX1250) on the Seeed WM1302 Pi HAT. The HAT also carries a GNSS receiver, which the image does not use.
+- **Antenna:** a 915 MHz Antenna Company AC61005 flex antenna. All tests were on the bench.
 - **Cooling:** the official Raspberry Pi 5 Active Cooler, run open-air (no case).
-- **Test devices:** a SoilData V2 (Rev 1.9) LoRaWAN soil-sensor node, US915. The commercial gateway for the comparison was not used (issue #8).
-- **Other:** USB-C PD supply, 64 GB microSD, USB microSD reader. Issue #1 was checked on Wi-Fi and on Ethernet. Every later test ran on Ethernet. Wi-Fi still works when a `wpa_supplicant.conf` is copied to the card.
+- **Test device:** a SoilData V2 (Rev 1.9) LoRaWAN soil-sensor node, US915, triggered over its USB serial port.
+- **Other:** 27 W USB-C PD supply, 64 GB microSD cards, USB microSD reader. The gateway was tested on Ethernet; Wi-Fi was checked in issues #1 and #5 on a home network.
 - **Sourcing:** I supplied all hardware myself.
 
 ### Hardware on hand
@@ -120,25 +123,27 @@ Pi 5 details the build had to handle:
 
 ## Open Source Projects Used
 
-- [Buildroot](https://buildroot.org/) 2026.02.3, with the Raspberry Pi kernel (6.12) and firmware it pulls in, and these Buildroot packages in the image: BusyBox (init, `ifplugd`, `udhcpc`), eudev, dropbear, chrony, wpa_supplicant, ca-certificates, OpenSSL, curl, jq, i2c-tools and libgpiod.
+- [Buildroot](https://buildroot.org/) 2026.02.3, with the Raspberry Pi kernel (6.12) and firmware it pulls in, and these Buildroot packages in the image: BusyBox (init, `ifplugd`, `udhcpc`), eudev, dropbear, chrony, wpa_supplicant, ca-certificates, OpenSSL, curl, jq, i2c-tools, libgpiod and the Mosquitto client.
 - [Semtech sx1302_hal](https://github.com/Lora-net/sx1302_hal) V2.1.0: the concentrator HAL, `lora_pkt_fwd` and `util_chip_id`. Packaged for Buildroot as `base_external/package/sx1302-hal` (issue #3). `lora_pkt_fwd` was the receive test of issue #3 and is not started at boot.
 - [LoRa Basics Station](https://github.com/lorabasics/basicstation) v2.0.6: the packet forwarder that AWS IoT Core for LoRaWAN accepts. Packaged for Buildroot as `base_external/package/basicstation`, built for its `corecell` platform and linked statically with Station's own patched copy of sx1302_hal V2.1.0 and with [Mbed TLS](https://github.com/Mbed-TLS/mbedtls) 2.28.10 (issue #4).
 - [libgpiod](https://git.kernel.org/pub/scm/libs/libgpiod/libgpiod.git/) 1.6: GPIO character-device access for the concentrator reset. Version 1.6 and not 2.x, because the Bootlin stable toolchain has 5.4 kernel headers and Buildroot's `libgpiod2` needs 5.10.
-- [AWS IoT Core for LoRaWAN](https://docs.aws.amazon.com/iot-wireless/latest/developerguide/connect-iot-lorawan.html) is the cloud network server. The provisioning function also uses AWS Lambda, DynamoDB and CloudFormation. These are hosted services, not open source, and not part of the image.
+- [Eclipse Mosquitto](https://mosquitto.org/) 2.0, only its `mosquitto_pub` client (the broker is turned off): sends gwmon's health report to AWS IoT Core (issue #13).
+- [AWS IoT Device Client](https://github.com/awslabs/aws-iot-device-client) v1.10.1 with the [AWS IoT Device SDK for C++ v2](https://github.com/aws/aws-iot-device-sdk-cpp-v2) v1.30.3, built for secure tunneling only and packaged for Buildroot as `base_external/package/aws-iot-device-client` and `aws-iot-device-sdk-cpp-v2` (issue #15). On the laptop side, AWS's [localproxy](https://github.com/aws-samples/aws-iot-securetunneling-localproxy).
+- [AWS IoT Core for LoRaWAN](https://docs.aws.amazon.com/iot-wireless/latest/developerguide/connect-iot-lorawan.html) is the cloud network server. The provisioning function also uses AWS Lambda, DynamoDB and CloudFormation; the health report and the remote shell use AWS IoT Core's MQTT broker and secure tunneling. These are hosted services, not open source, and not part of the image.
 
 ## Previously Discussed Content
 
 - **Buildroot** (Assignment 4 and later): external tree, custom defconfig, rootfs overlay, post-build and post-image scripts, building from a clean clone.
-- **Cross-compiling C with Makefiles** (Assignment 2): `gwmon`, plus the HAL and Basics Station packages.
+- **Cross-compiling C with Makefiles** (Assignment 2): `gwmon`, plus the HAL, Basics Station and Device Client packages.
 - **aesdsocket** (Assignments 5–6): `gwmon`'s status server reuses its design. That means a TCP server on port 9000, daemon mode, SIGINT/SIGTERM handling, syslog logging, and a pthread per client.
-- **Init scripts with start-stop-daemon** (Assignment 5): `S99gwmon` starts and stops `gwmon`. Basics Station has no init script of its own: `gwmon` starts it.
+- **Init scripts with start-stop-daemon** (Assignment 5): `S99gwmon` starts and stops `gwmon`, and `S99tunnel` the tunneling client. Basics Station has no init script of its own: `gwmon` starts it.
 - **Valgrind** (Assignment 3): the `gwmon` host test runs under Valgrind with no leaks, and under the address, undefined-behaviour and thread sanitizers.
 - The aesdchar kernel driver isn't reused.
 
 ## New Content
 
 **Discussed in class but not used in an assignment**
-- Device tree and boot configuration: enabling SPI and I2C on the Pi 5 through `config.txt` dtparams, and finding out which device tree file the Pi 5 firmware asks for.
+- Device tree and boot configuration: enabling SPI and I2C on the Pi 5 through `config.txt` dtparams, and finding out what the Pi 5 firmware needs to boot.
 - Networking on the target: Ethernet with BusyBox `ifplugd`, Wi-Fi with wpa_supplicant, time sync with chrony, and the CA certificates TLS needs.
 
 **Not discussed in class**
@@ -146,16 +151,17 @@ Pi 5 details the build had to handle:
 - GPIO through the libgpiod character-device tools.
 - LoRa Basics Station, and its CUPS and LNS connections (HTTPS and WebSocket over TLS) to a cloud LoRaWAN network server with certificate authentication.
 - The Linux hardware watchdog API (`/dev/watchdog`, `WDIOC_SETTIMEOUT`, the magic close).
-- Supervising a child process from one `ppoll()` loop: `fork`/`exec`, SIGCHLD, `waitpid`, `timerfd` for restart backoff, and `PR_SET_PDEATHSIG`.
-- Writing Buildroot packages for third-party projects (`.mk`, `Config.in`, `.hash`, a patch).
-- Keeping gateway credentials out of the image and the repo: files on the boot partition are installed at first boot and deleted there (issue #5).
+- Supervising child processes from one `ppoll()` loop: `fork`/`exec`, SIGCHLD, `waitpid`, `timerfd` for restart backoff, `PR_SET_PDEATHSIG`, and a time limit on the health publisher so it can never delay the watchdog feed.
+- Writing Buildroot packages for third-party projects (`.mk`, `Config.in`, `.hash`, patches), including a C++ project with its SDK.
+- Keeping credentials out of the image and the repo: files on the boot partition are installed at first boot and deleted there (issue #5).
 - Zero-touch provisioning (issue #10): a PowerShell script that writes the card and a per-card secret, a first-boot client on the gateway (shell, `curl`, `jq`), and an AWS Lambda function in Python, deployed with CloudFormation, that registers the gateway and creates its certificate.
+- MQTT over TLS with a client certificate per function (issue #13), and remote access without an open port through AWS IoT secure tunneling (issue #15).
 
 ## Shared Material
 
-This gateway is also the starting point for a gateway at my job (BioSensor Solutions, SoilData soil sensors). I use the company's sensor node and AWS account only as test equipment. Bring-up notes I wrote for work, for Raspberry Pi OS, are background reading only. No code from them is reused. Everything specific to this course is new work in this repo during the course: the Buildroot image, the Buildroot packages for sx1302_hal and Basics Station, the libgpiod reset, credential provisioning, `gwmon`, and zero-touch provisioning (the flash script, the first-boot client and the provisioning function). This project isn't used for any other course.
+This gateway is also the starting point for a gateway at my job (BioSensor Solutions, SoilData soil sensors). I use the company's sensor node and AWS account only as test equipment. Bring-up notes I wrote for work, for Raspberry Pi OS, are background reading only. No code from them is reused. Everything specific to this course is new work in this repo during the course: the Buildroot image and its packages, the libgpiod reset, credential provisioning, `gwmon`, zero-touch provisioning, the health report, the tunneling client package and the scripts. This project isn't used for any other course.
 
-The design of issue #10 puts the allow-list of provisioning secrets in the SoilData API, the company's backend. That part was not built and no SoilData code is used: a DynamoDB table in this repo's CloudFormation template stands in for it behind a two-method interface.
+Two parts of the design point at the company's existing, private software, and neither uses any of its code: the allow-list of provisioning secrets is a DynamoDB table in this repo standing in for the company backend (issue #10), and issue #11's node registration script prepares a node for that backend without sending anything to it.
 
 **AI use:** I used Claude to help draft planning documents (this page, the issues and the diagram) and to write code and documentation in the repo. Any code with LLM help carries the course's comment, linking the shared chat sessions. The README's [AI use](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/README.md#ai-use) table lists the session for each issue.
 
@@ -167,19 +173,31 @@ All source lives in the individual repo, [cu-ecen-aeld/final-project-sawa9885](h
   - `configs/aesd_pi5_defconfig`
   - `package/sx1302-hal`: Semtech's HAL, `lora_pkt_fwd` and `util_chip_id`, `wm1302-reset.sh`, a `reset_lgw.sh` that calls it, and the US915 sub-band 2 `global_conf.json`.
   - `package/basicstation`: Basics Station, its `station.conf` and `station-run.sh`.
-  - `package/gwmon`: the Buildroot package for `gwmon` and its init script `S99gwmon`.
+  - `package/gwmon`: the Buildroot package for `gwmon`, its init script `S99gwmon` and the health publisher `gwmon-publish.sh`.
+  - `package/aws-iot-device-client`, `package/aws-iot-device-sdk-cpp-v2`: the secure-tunneling client, its init script `S99tunnel` and `tunnel-run.sh`.
   - `board/pi5/`: post-build and post-image scripts, the SD card layout (`genimage.cfg.in`), a BusyBox config fragment, an example `wpa_supplicant.conf`, and `config.txt` (Buildroot's `config_5.txt` plus SPI and I2C).
   - `rootfs_overlay/`: the SSH public key, the dropbear settings (key-only logins), the init scripts `S35provision`, `S41ifplugd`, `S41wifi` and `S45gateway-provision`, the first-boot client `gateway-provision`, the chrony and network settings, and the `i2c-dev` module list.
-- `gwmon/`: the gateway monitor daemon (C, Makefile) and its host test.
+- `gwmon/`: the gateway monitor daemon (C, Makefile) and its host tests.
 - `provisioning/`: the provisioning function (Python), its CloudFormation template, `deploy.sh` and host tests.
-- `scripts/`: `flash-gateway.ps1`, which writes a card and its secret from Windows, and its test.
+- `scripts/`: `flash-gateway.ps1`, which writes a card and its secret from Windows; `create-health-thing.sh`, the health publisher's AWS identity; `register-node.sh` and `station-log-node.sh` (issue #11); `demo/`, to find the gateway on a network and trigger the test node; `pi5-bringup/` (issue #16); and their tests under `scripts/test/`.
 - `build.sh`, `clean.sh`, `save_config.sh`: build the image from a clean clone, remove the build output, and save `menuconfig` changes.
-- `docs/`: the block diagram, the AWS setup steps, and one results page per issue with its logs under `docs/logs/`.
-  - [Bring-up guide: Buildroot on a current Raspberry Pi 5 (D0 stepping)](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/pi5-buildroot-bringup.md) (issue #16, extra credit): why Buildroot's stock `raspberrypi5_defconfig` image did not boot our Rev 1.1 board, what fixed it (the FAT boot sector's hidden-sectors field, proven on the board), how to check a board's stepping and bootloader, and what to change.
+- `docs/`: the block diagram, the AWS setup steps, the [Pi 5 bring-up guide](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/pi5-buildroot-bringup.md) (issue #16), the [demo-day checklist](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md), and one results page per issue with its logs under `docs/logs/`.
 
 The schedule lives in a separate public repo, [final-project-assignment-pi5-lorawan-gateway](https://github.com/sawa9885/final-project-assignment-pi5-lorawan-gateway), which holds only the GitHub Project. Issues are in the individual repo.
 
 No extra repositories are needed.
+
+## Future Work
+
+Planned or started, and not part of what was delivered:
+
+- **Bench comparison with the commercial gateway** ([#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8), closed as not planned): packet counts, RSSI and SNR from the same nodes over 24 hours. No reference gateway was available.
+- **Readings into the company's backend** ([#11](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/11), closed as not planned): a node registered with `register-node.sh` sending a reading that ends up in the company's dashboard through this gateway. The script is delivered; the delivery into the backend was not done, because it would have meant changing production software for a course test.
+- **Read-only root filesystem with a writable data partition** ([#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14)): in progress, not in the delivered image.
+- **Wi-Fi on a phone hotspot.** Wi-Fi works on a home network (issues #1 and #5), but a Wi-Fi-only gateway with Basics Station connected was never tested, and neither was a phone hotspot. [docs/demo-day.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md) lists what may fail and the fixes to try.
+- **More than one node, and range.** Every test used one node on the bench, transmitting at 0 dBm because of a fault on that board. No range test and no test with many nodes was run.
+- **The GNSS receiver** on the HAT is not used; the gateway has no GPS time or position.
+- **An LTE modem** for sites without a network, named in the first plan, was dropped early.
 
 ## Schedule Page
 
