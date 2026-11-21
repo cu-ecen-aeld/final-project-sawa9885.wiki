@@ -32,7 +32,7 @@ The whole delivered set was checked together on 2026-11-21: one image with all o
 
 ![Hardware and connectivity block diagram](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/block-diagram.svg)
 
-The drawing above shows the hardware, Basics Station, gwmon and zero-touch provisioning. The health report and the secure-tunneling client came later and are shown only in the diagram below.
+The drawing above and the diagram below show the same delivered gateway: the hardware, Basics Station, gwmon with its health report, zero-touch provisioning and the secure-tunneling client.
 
 ```mermaid
 flowchart LR
