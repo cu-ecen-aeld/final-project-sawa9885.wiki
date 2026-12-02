@@ -1,8 +1,7 @@
 > **DRAFT for review.** Not yet ready for the course wiki.
 >
 > **Sam to review**
-> - [ ] Step 3 uses `-m`. I only ran `mosquitto_pub` with `-s` (message from standard input) and `-r` (retained). Run the `-m` form once from the Pi or a PC and paste the result.
-> - [ ] Screenshot needed: MQTT test client showing the `demo/pi-demo-1/hello` message. The screenshot below is my project's health report (gateway EUI in the topic): replace it.
+> - [ ] Read once and confirm it matches what you did.
 
 # Publishing MQTT to AWS IoT Core
 
@@ -40,21 +39,20 @@ On the device:
 
 ```bash
 D=/etc/demo-iot
-mosquitto_pub -h "$(cat $D/endpoint)" -p 8883 \
+echo '{"hello":"world"}' | mosquitto_pub -h "$(cat $D/endpoint)" -p 8883 \
     --cafile /etc/ssl/certs/ca-certificates.crt \
     --cert $D/device.crt --key $D/device.key \
-    -i pi-demo-1 -t demo/pi-demo-1/hello -q 1 \
-    -m '{"msg": "hello from the Pi", "uptime_s": 123}'
+    -i pi-demo-1 -t demo/pi-demo-1/hello -q 1 -s
 echo "exit status $?"
 ```
 
-Exit status 0 means the broker accepted it. The message should appear in the test client with its topic and time. I have not run this exact `-m` form yet; I published with `-s` (message from standard input) and `-r`. I first tested my credentials from a Linux PC (WSL) with the same three files.
+`-s` makes the message all of standard input, so I piped it in. Exit status 0 means the broker accepted it. In my project I ran this form with `-r` added, first from a Linux PC (WSL) with the same three files, then from the Pi. Both times exit status was 0 and the message was in AWS IoT Core.
 
-*Screenshot to add: MQTT test client with the `demo/pi-demo-1/hello` message.*
+In my project, a daemon called gwmon runs `mosquitto_pub` every 5 minutes with a health report on standard input ([details](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue13-health.md)). I subscribed to `aesd/gateway/+/health` in the test client and one of those reports arrived:
 
-In my project, a daemon called gwmon runs `mosquitto_pub` every 5 minutes with a health report ([details](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue13-health.md)). This is what one of those messages looked like:
+![The health report from my project arriving in the AWS IoT MQTT test client](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/issue13-mqtt-test-client.png)
 
-![A JSON message in the AWS IoT MQTT test client](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/issue13-mqtt-test-client.png)
+*The health report from my project arriving in the MQTT test client.*
 
 ## 4. Read a retained message from the command line
 

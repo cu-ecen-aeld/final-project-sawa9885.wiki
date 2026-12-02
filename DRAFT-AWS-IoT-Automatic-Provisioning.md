@@ -3,7 +3,6 @@
 > **Sam to review**
 > - [ ] My function registers a **LoRaWAN gateway** (AWS IoT Core for LoRaWAN). The generic MQTT-thing permissions in step 1 were **not** built or tested. Keep them, or cut them?
 > - [ ] Check that the line on AWS's own fleet provisioning (not used here) is fair and current.
-> - [ ] Screenshots needed: the CloudFormation stack's resources tab; the DynamoDB allow-list with one `unused` and one `used` entry (fingerprints cropped); the thing list after a first boot.
 
 # Automatic provisioning at first boot
 
@@ -43,7 +42,17 @@ provisioning/deploy.sh
 
 It ran my host tests, then created the function, its public URL, an IAM role (the function's permissions), the allow-list table and a log group.
 
-*Screenshot to add: the stack's resources tab.*
+The stack's Resources tab in the CloudFormation console lists seven resources:
+
+| Logical ID | Type |
+|---|---|
+| AllowListTable | AWS::DynamoDB::Table |
+| Function | AWS::Lambda::Function |
+| FunctionLogGroup | AWS::Logs::LogGroup |
+| FunctionRole | AWS::IAM::Role |
+| FunctionUrl | AWS::Lambda::Url |
+| UrlInvokePermission | AWS::Lambda::Permission |
+| UrlPermission | AWS::Lambda::Permission |
 
 The role allows only what the function does. For a generic MQTT device it would need about these (my role has the LoRaWAN equivalents):
 
@@ -62,7 +71,13 @@ scripts/flash-gateway.ps1 -DiskNumber <n> -Force
 
 It wrote the image, put `provision.secret` and `provision.url` on the boot partition, stored the fingerprint as `unused`, and ended with `RESULT ok`. It never prints the secret.
 
-*Screenshot to add: the DynamoDB allow-list with one `unused` and one `used` entry, fingerprints cropped.*
+This is the allow-list table today, read with `aws dynamodb scan` (fingerprints left out). All three secrets have been used, so none of them works again:
+
+| created_at | label | state | used_at |
+|---|---|---|---|
+| 2026-11-19T02:28:48Z | issue10 re-provision test | used | 2026-11-19T02:38:46Z |
+| 2026-11-19T02:31:10Z | issue10-e2e-pi5 | used | 2026-11-19T02:33:18Z |
+| 2026-11-21T07:42:09Z | (none) | used | 2026-11-21T07:44:26Z |
 
 **3. I booted it with nothing typed.** On the device:
 
@@ -74,7 +89,9 @@ It wrote the image, put `provision.secret` and `provision.url` on the boot parti
 
 It was connected **14.5 s after the DHCP lease**, 28 s after the kernel started.
 
-*Screenshot to add: the thing list after a first boot.*
+My function registers a LoRaWAN gateway, so it shows up in the console under **Manage → LPWAN devices → Gateways**:
+
+![The LoRaWAN Gateways page in the AWS IoT console](images/aws-iot-lorawan-gateways.png)
 
 **4. I rebooted.** It logged `no provisioning request`. The function received 0 requests.
 

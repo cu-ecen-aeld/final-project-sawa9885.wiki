@@ -1,8 +1,6 @@
 > **DRAFT for review.** Not yet ready for the course wiki.
 >
 > **Sam to review**
-> - [ ] The console route (step 2B) was not done in this project. Check the click path against the current console, or cut 2B.
-> - [ ] Screenshots needed for 2B (marked below).
 > - [ ] Confirm the example names (`pi-demo-1`, `demo/pi-demo-1/hello`) suit the course.
 
 # Manual provisioning
@@ -43,7 +41,7 @@ I saved this as `policy.json`, with my region and account ID filled in. `aws sts
 
 This lets the certificate connect only as `pi-demo-1` and publish only to that topic. When I tried another client ID or another topic, AWS closed the connection.
 
-## 2A. Create everything with the AWS CLI (what I did)
+## 2. Create everything with the AWS CLI
 
 I ran this on my PC, in an empty folder outside my git repo:
 
@@ -60,17 +58,7 @@ aws iot describe-endpoint --endpoint-type iot:Data-ATS --query endpointAddress -
 
 That left three files: `device.crt`, `device.key` and `endpoint` (the host name the device connects to). AWS does not keep the private key. If you lose `device.key`, make a new certificate.
 
-## 2B. Or use the AWS console (not tried in this project)
-
-1. AWS IoT console, **All devices → Things → Create things → Create single thing**. Name it `pi-demo-1`.
-   *Screenshot to add: "Create things" page*
-2. **Device certificate: Auto-generate a new certificate.**
-   *Screenshot to add: "Configure device certificate" with "Auto-generate a new certificate"*
-3. **Policies: Create policy**, switch the editor to JSON, paste `policy.json`, save, and tick it.
-   *Screenshot to add: the policy JSON editor*
-4. **Download** the device certificate, the private key and the Amazon root CA.
-   *Screenshot to add: the download page with the four files*
-5. **Settings** shows the **Device data endpoint**. Save it in a file called `endpoint`.
+The AWS IoT console can do the same under **Manage > All devices > Things > Create things**. I did not use it.
 
 ## 3. Put the files on the device
 
