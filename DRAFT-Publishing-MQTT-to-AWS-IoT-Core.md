@@ -48,6 +48,12 @@ echo "exit status $?"
 
 `-s` makes the message all of standard input, so I piped it in. Exit status 0 means the broker accepted it. In my project I ran this form with `-r` added, first from a Linux PC (WSL) with the same three files, then from the Pi. Both times exit status was 0 and the message was in AWS IoT Core.
 
+On 2026-12-02 I ran exactly this command from a Linux PC (WSL), with the three files made on the [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning) page. It printed `exit status 0`, and the message showed up in the test client:
+
+![The hello message from pi-demo-1 in the MQTT test client](images/aws-iot-mqtt-hello-received.png)
+
+The same command with `-t demo/other` printed `Error: The connection was lost.` and exit status 7, because the policy allows only the one topic.
+
 In my project, a daemon called gwmon runs `mosquitto_pub` every 5 minutes with a health report on standard input ([details](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue13-health.md)). I subscribed to `aesd/gateway/+/health` in the test client and one of those reports arrived:
 
 ![The health report from my project arriving in the AWS IoT MQTT test client](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/issue13-mqtt-test-client.png)

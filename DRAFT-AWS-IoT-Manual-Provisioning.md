@@ -56,7 +56,7 @@ aws iot attach-thing-principal --thing-name pi-demo-1 --principal "$CERT_ARN"
 aws iot describe-endpoint --endpoint-type iot:Data-ATS --query endpointAddress --output text > endpoint
 ```
 
-That left three files: `device.crt`, `device.key` and `endpoint` (the host name the device connects to). AWS does not keep the private key. If you lose `device.key`, make a new certificate.
+I ran these six commands as written on 2026-12-02 (my project's own things were made the same way by a script, [`create-health-thing.sh`](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/scripts/create-health-thing.sh)). That left three files: `device.crt`, `device.key` and `endpoint` (the host name the device connects to). AWS does not keep the private key. If you lose `device.key`, make a new certificate.
 
 The AWS IoT console can do the same under **Manage > All devices > Things > Create things**. I did not use it.
 
@@ -77,7 +77,7 @@ I published one message from the device and watched it arrive: [Publishing MQTT 
 
 ## 5. Clean up
 
-To remove the device again (what `create-health-thing.sh delete` does):
+To remove the device again (what `create-health-thing.sh delete` does). I ran these on 2026-12-02 after the test, and `pi-demo-1` was gone from the things list:
 
 ```bash
 aws iot detach-thing-principal --thing-name pi-demo-1 --principal "$CERT_ARN"
