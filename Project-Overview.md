@@ -205,4 +205,4 @@ Planned or started, and not part of what was delivered:
 
 ## Student Video Demos
 
-- [Sam Walker Final Project Video](Sam-Walker-Final-Project-Video): the outline of the demo video, with challenges and lessons learned. The video link goes on that page (Dec 2).
+- [Sam Walker Final Project Video](Sam-Walker-Final-Project-Video): the outline of the demo video, with challenges and lessons learned. Video: [Google Drive](https://drive.google.com/file/d/1vPYsMbhy14OLlNjyHbjxTDFK4jeH1ogs/view) (CU sign-in).

@@ -4,7 +4,7 @@ This page provides an overview of Sam Walker's contribution to the AESD Final Pr
 
 ## Video Outline
 
-See: **video link to be added** (the video is recorded; the link goes here once it is uploaded, on Dec 2).
+See: **[Final project video on Google Drive](https://drive.google.com/file/d/1vPYsMbhy14OLlNjyHbjxTDFK4jeH1ogs/view)** (about 5 minutes; sign in with a CU account to watch).
 
 The video is about 5 minutes. Each step names the result page that has the measured numbers, so the video only has to show the behaviour.
 
