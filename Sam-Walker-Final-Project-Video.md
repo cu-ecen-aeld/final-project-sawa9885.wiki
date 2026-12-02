@@ -4,31 +4,33 @@ This page provides an overview of Sam Walker's contribution to the AESD Final Pr
 
 ## Video Outline
 
-See: **video link to be added** (the video is not recorded yet; it is due with the in-class demo on Dec 2).
+See: **video link to be added** (the video is recorded; the link goes here once it is uploaded, on Dec 2).
 
-The outline below is planned for about 9 minutes. Each step names the result page that has the measured numbers, so the video only has to show the behaviour.
+The video is about 5 minutes. Each step names the result page that has the measured numbers, so the video only has to show the behaviour.
 
 The video demonstrates:
 
-| # | About | What is shown | Backed by |
+| # | Starts at | What is shown | Backed by |
 |---|---|---|---|
-| 1 | 0:00, 45 s | **What it is.** The hardware on the bench (Pi 5, WM1302 HAT, antenna, the SoilData test node) and the block diagram: node, concentrator, Basics Station, gwmon, AWS IoT Core for LoRaWAN. | [Project Overview](Project-Overview) |
-| 2 | 0:45, 60 s | **One-script build.** `git clone --recursive`, then `./build.sh`, and the resulting `buildroot/output/images/sdcard.img`. The build takes too long to film, so the video shows the start, then the end of the log of the clean-clone build. | [docs/issue9-final-check.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue9-final-check.md) |
-| 3 | 1:45, 75 s | **Flash a card.** `scripts\flash-gateway.ps1 -List`, then `-DiskNumber <n>`. The script writes the image, reads it back, puts a random per-card secret on the boot partition and records only the secret's fingerprint in the allow-list. Nothing secret is printed. | [docs/issue10-provisioning.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue10-provisioning.md), section 1 |
-| 4 | 3:00, 75 s | **Zero-touch first boot.** The card goes into the Pi, Ethernet in, power on. Nothing is typed. The AWS console's gateway list shows `gateway-<EUI>` as Connected about 40 s after power-on. Then, over SSH, `grep gateway-provision /var/log/messages` shows what the first boot did. | docs/issue10-provisioning.md, section 3 |
-| 5 | 4:15, 60 s | **Gateway health on TCP 9000.** `nc <pi-address> 9000` from the laptop prints one status line: uptime, watchdog state, Station state and restart count, uplink count, time since the last uplink, concentrator temperature. | [docs/issue7-gwmon-v2.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue7-gwmon-v2.md) |
-| 6 | 5:15, 60 s | **An uplink reaches AWS.** The test node sends an uplink. The AWS IoT MQTT test client shows the message with this gateway's EUI, RSSI and SNR in its metadata, and `uplinks` in the status line goes up by one. | [docs/issue4-basicstation-aws.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue4-basicstation-aws.md), section 3 |
-| 7 | 6:15, 75 s | **gwmon restarts Basics Station.** `kill -9 $(pidof station)` on the Pi. `grep gwmon /var/log/messages` shows the exit and the restart, the status line shows `station_restarts=1`, and Station is connected again a few seconds later. | docs/issue7-gwmon-v2.md, "`kill -9` of Station" |
-| 8 | 7:30, 60 s | **The watchdog resets a dead gateway.** `kill -9 $(pidof gwmon)`. About 10 s later the Pi resets by itself, boots, and is Connected again with nobody touching it. | [docs/issue6-gwmon.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue6-gwmon.md) |
-| 9 | 8:30, 30 s | **Also delivered, and what was not built.** The health report in the AWS IoT MQTT test client (issue #13) and an SSH session through a secure tunnel (issue #15); then the Future Work of the Project Overview (bench comparison, readings into the company backend, read-only root filesystem, Wi-Fi on a hotspot), and the two or three challenges below that cost the most time. | [Project Overview](Project-Overview) |
+| 1 | 0:00 | **What it is.** The hardware: the Pi 5, the WM1302 HAT with its antenna, and the SoilData node used as the test transmitter. The Pi runs a Buildroot image and is connected only to a phone hotspot. | [Project Overview](Project-Overview) |
+| 2 | 0:44 | **How it fits together.** The block diagram: node, concentrator, Basics Station, AWS IoT Core for LoRaWAN, and gwmon, which supervises Basics Station, feeds the hardware watchdog and reports health on TCP port 9000. | [Project Overview](Project-Overview) |
+| 3 | 1:07 | **One-script build.** `git clone --recursive`, then `./build.sh`, gives one SD card image. The clean-clone build with no cache downloaded 49 packages and took 37 minutes. | [docs/issue9-final-check.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue9-final-check.md) |
+| 4 | 1:24 | **Flashing and zero-touch first boot.** `scriptslash-gateway.ps1` writes the image, reads it back and puts a random per-card secret on the boot partition. On first boot the gateway sends that secret once and gets its own certificate. Nothing is typed on the Pi, and no credentials are in the image or the repository. | [docs/issue10-provisioning.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue10-provisioning.md) |
+| 5 | 1:44 | **The test setup.** The phone hotspot, the Pi with its antenna, and the node on the laptop's USB port. | [docs/demo-day.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md) |
+| 6 | 2:45 | **Gateway health on TCP 9000.** `scripts\demoind-gateway.ps1` scans the hotspot and prints gwmon's status line: uptime, watchdog active, Station running with no restarts, no uplinks yet. | [docs/issue7-gwmon-v2.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue7-gwmon-v2.md) |
+| 7 | 3:02 | **An uplink reaches AWS.** The node is told to send one uplink. The AWS IoT MQTT test client shows the message with this gateway's EUI, RSSI and SNR, and `uplinks` in the status line goes from 0 to 1. | [docs/issue4-basicstation-aws.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue4-basicstation-aws.md), section 3 |
+| 8 | 3:32 | **gwmon restarts Basics Station.** `kill -9 $(pidof station)` on the Pi. gwmon's log shows the exit and the restart one second later, and the status line shows `station_restarts=1`. | docs/issue7-gwmon-v2.md, "`kill -9` of Station" |
+| 9 | 3:51 | **The watchdog resets a dead gateway.** `kill -9 $(pidof gwmon)`. The board resets itself about 10 s later. The scan finds nothing while it reboots, then the gateway answers again with an uptime of 42 s, with nobody touching it. | [docs/issue6-gwmon.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue6-gwmon.md) |
+| 10 | 4:13 | **The health report in AWS.** The report gwmon published right after that reboot, in the MQTT test client: uptime 43 s, watchdog active, Station running. | [docs/issue13-health.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue13-health.md) |
+| 11 | 4:27 | **Also built, not built, and the two hardest problems.** Built but not shown: a remote shell through an AWS secure tunnel (issue #15). Not built: readings into the company backend and a read-only root filesystem. Then challenges 1 and 3 below. | [Project Overview](Project-Overview), [docs/issue15-secure-tunnel.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue15-secure-tunnel.md) |
 
-Notes for recording:
+Notes on how the video was made:
 
-- The in-class demo runs on a phone hotspot, with the Pi on Wi-Fi. [docs/demo-day.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md) has the rehearsal, what may fail on Wi-Fi, the fallbacks and the demo-day checklist.
-
-- The Pi in the demo is already registered in AWS from the issue #10 tests. A freshly flashed card gives the same gateway record a new certificate, so step 4 still shows a first boot that asks the provisioning function, but the gateway's name is already in the console's list before the boot. The video should say so.
+- Steps 6 to 10 are one live run on 2026-12-02, with the Pi on Wi-Fi alone on a phone hotspot. The video shows screenshots from the screen recordings of that run, with the narration recorded afterwards.
+- About a minute of waiting is cut in step 9, between the reset and the gateway answering again. The narration says so.
+- In step 7 the first attempt to reach the node failed because its USB serial port was not connected. The video shows the second attempt.
 - The test node only transmits when it is triggered, and it transmits at 0 dBm because of a fault on that board. Its RSSI is not a range figure.
-- No secret, key, certificate, Wi-Fi detail, AWS account number or endpoint host name may be on screen. Station's log and the AWS console both show account-specific endpoint names: crop or blur them.
+- No key, certificate, AWS account number or endpoint host name is on screen.
 
 ### Challenges
 

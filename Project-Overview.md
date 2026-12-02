@@ -26,7 +26,7 @@ This project builds an 8-channel LoRaWAN gateway from a Raspberry Pi 5 and a See
 
 The whole delivered set was checked together on 2026-11-21: one image with all of the above, flashed to a card, booted with nothing typed, provisioned itself, connected to AWS, published its health report, connected its tunnel client, and passed one uplink from the test node to AWS ([docs/issue9-final-check.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue9-final-check.md)).
 
-**Read-only root filesystem (issue [#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14)):** in progress, not part of the delivered image yet.
+**Read-only root filesystem (issue [#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14)):** not delivered. The issue is closed as not planned, and it is listed under [Future Work](#future-work).
 
 ### Block diagram
 
@@ -96,7 +96,7 @@ Buildroot, release `2026.02.3` (the `2026.02.x` long-term support branch), as a 
 - **Antenna:** a 915 MHz Antenna Company AC61005 flex antenna. All tests were on the bench.
 - **Cooling:** the official Raspberry Pi 5 Active Cooler, run open-air (no case).
 - **Test device:** a SoilData V2 (Rev 1.9) LoRaWAN soil-sensor node, US915, triggered over its USB serial port.
-- **Other:** 27 W USB-C PD supply, 64 GB microSD cards, USB microSD reader. The gateway was tested on Ethernet; Wi-Fi was checked in issues #1 and #5 on a home network.
+- **Other:** 27 W USB-C PD supply, 64 GB microSD cards, USB microSD reader. The gateway was tested on Ethernet. Wi-Fi was checked in issues #1 and #5 on a home network, and on 2026-12-01 the gateway ran on Wi-Fi alone on a phone hotspot (see [Future Work](#future-work) for what that check did not cover).
 - **Sourcing:** I supplied all hardware myself.
 
 ### Hardware on hand
@@ -193,8 +193,8 @@ Planned or started, and not part of what was delivered:
 
 - **Bench comparison with the commercial gateway** ([#8](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/8), closed as not planned): packet counts, RSSI and SNR from the same nodes over 24 hours. No reference gateway was available.
 - **Readings into the company's backend** ([#11](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/11), closed as not planned): a node registered with `register-node.sh` sending a reading that ends up in the company's dashboard through this gateway. The script is delivered; the delivery into the backend was not done, because it would have meant changing production software for a course test.
-- **Read-only root filesystem with a writable data partition** ([#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14)): in progress, not in the delivered image.
-- **Wi-Fi on a phone hotspot.** Wi-Fi works on a home network (issues #1 and #5), but a Wi-Fi-only gateway with Basics Station connected was never tested, and neither was a phone hotspot. [docs/demo-day.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md) lists what may fail and the fixes to try.
+- **Read-only root filesystem with a writable data partition** ([#14](https://github.com/cu-ecen-aeld/final-project-sawa9885/issues/14), closed as not planned): started, but never flashed and tested, so it is not in the delivered image.
+- **More testing on a phone hotspot.** The demo rehearsal on 2026-12-01 ran the gateway on Wi-Fi alone on a phone hotspot: it connected to AWS about 35 s after boot, passed one uplink, and recovered from `kill -9` of Basics Station and of gwmon. That was one session on one phone. The secure tunnel was not tried on the hotspot, and no long run was made. [docs/demo-day.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/demo-day.md) lists what may fail and the fixes to try.
 - **More than one node, and range.** Every test used one node on the bench, transmitting at 0 dBm because of a fault on that board. No range test and no test with many nodes was run.
 - **The GNSS receiver** on the HAT is not used; the gateway has no GPS time or position.
 - **An LTE modem** for sites without a network, named in the first plan, was dropped early.
@@ -205,4 +205,4 @@ Planned or started, and not part of what was delivered:
 
 ## Student Video Demos
 
-- [Sam Walker Final Project Video](Sam-Walker-Final-Project-Video): the outline of the demo video, with challenges and lessons learned. The video link goes on that page when it is recorded (due Dec 2).
+- [Sam Walker Final Project Video](Sam-Walker-Final-Project-Video): the outline of the demo video, with challenges and lessons learned. The video link goes on that page (Dec 2).
