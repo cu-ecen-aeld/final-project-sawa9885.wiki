@@ -91,7 +91,7 @@ I got a root shell on the board from my laptop on a phone hotspot, a network the
 
 The console can open the tunnel too: **Remote operations → Secure tunnels → Create tunnel**, quick setup, service SSH.
 
-*Screenshot to add: console "Create tunnel" page (quick setup, service SSH).*
+![The Create tunnel page with Quick setup (SSH) selected](images/aws-iot-create-tunnel.png)
 
 *Screenshot to add: the tunnel's page showing both ends connected.*
 

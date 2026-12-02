@@ -2,7 +2,6 @@
 >
 > **Sam to review**
 > - [ ] Cost section: check the current AWS prices; this page only states the one price the project measured.
-> - [ ] Screenshot needed: the AWS IoT console home page, with the menu entries the other pages use (All devices, Security, Message routing, Remote operations, MQTT test client).
 
 # AWS IoT Core on an embedded Linux device
 
@@ -21,7 +20,11 @@ flowchart LR
     broker --> app
 ```
 
-*Screenshot to add: the AWS IoT console home page, with the menu entries the other pages use.*
+![The AWS IoT console home page with its left menu](images/aws-iot-console-home.png)
+
+The things list (**Manage → All devices → Things**) with the two things my project uses:
+
+![The Things list in the AWS IoT console](images/aws-iot-things-list.png)
 
 | Word | Meaning |
 |---|---|

@@ -3,7 +3,6 @@
 > **Sam to review**
 > - [ ] Step 3 uses `-m`. I only ran `mosquitto_pub` with `-s` (message from standard input) and `-r` (retained). Run the `-m` form once from the Pi or a PC and paste the result.
 > - [ ] Screenshot needed: MQTT test client showing the `demo/pi-demo-1/hello` message. The screenshot below is my project's health report (gateway EUI in the topic): replace it.
-> - [ ] Screenshot needed: MQTT test client, "Subscribe to a topic" form.
 
 # Publishing MQTT to AWS IoT Core
 
@@ -33,7 +32,7 @@ In Buildroot I selected `BR2_PACKAGE_MOSQUITTO=y` and turned the broker off (`# 
 1. I opened the AWS IoT console, **Test → MQTT test client**.
 2. Under **Subscribe to a topic** I entered `demo/#` and clicked **Subscribe**.
 
-*Screenshot to add: MQTT test client, "Subscribe to a topic" form.*
+![The MQTT test client, Subscribe to a topic form](images/aws-iot-mqtt-test-client-subscribe.png)
 
 ## 3. Publish one message
 
