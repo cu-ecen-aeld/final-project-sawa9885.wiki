@@ -3,7 +3,6 @@
 > **Sam to review**
 > - [ ] Check the $1.00 per tunnel price against the current pricing page.
 > - [ ] The tunneling thing was created with its own certificate and policy; confirm whether that was by CLI or console, and say so in step 1.
-> - [ ] Screenshots needed (see the "Screenshot to add" lines below).
 
 # Remote shell with AWS IoT secure tunneling
 
@@ -87,13 +86,26 @@ rm tunnel.json
 
 I got a root shell on the board from my laptop on a phone hotspot, a network the board could not otherwise be reached from. Logins with no key or the wrong key were refused. With the client running, the board had no new listening port, only an outgoing connection on 443.
 
-*Screenshot to add: terminal with the SSH login through `localhost:5555` (no host names).*
+I ran it again on 2026-12-02, with the board on a phone hotspot. This is the terminal:
+
+```console
+$ ssh -i <my key> -p 5555 root@localhost 'echo "logged in as $(whoami) on $(hostname)"; uptime'
+logged in as root on aesd-pi5
+ 21:24:58 up 1 min,  load average: 0.06, 0.03, 0.00
+
+$ ssh -p 5555 -o BatchMode=yes -o IdentityFile=/dev/null root@localhost true
+root@localhost: Permission denied (publickey).
+```
+
+The first login used my key. The second had no key and was refused.
 
 The console can open the tunnel too: **Remote operations → Secure tunnels → Create tunnel**, quick setup, service SSH.
 
 ![The Create tunnel page with Quick setup (SSH) selected](images/aws-iot-create-tunnel.png)
 
-*Screenshot to add: the tunnel's page showing both ends connected.*
+While the session was open, the tunnel's page showed both ends connected:
+
+![The tunnel's page: source and destination connected, status Open](images/aws-iot-tunnel-connected.png)
 
 ## What I'd tell another student
 
