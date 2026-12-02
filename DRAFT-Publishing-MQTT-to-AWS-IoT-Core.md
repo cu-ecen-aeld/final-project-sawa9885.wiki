@@ -1,33 +1,41 @@
 > **DRAFT for review.** Not yet ready for the course wiki.
 >
 > **Sam to review**
-> - [ ] The project published with `mosquitto_pub -s` (message from standard input) and `-r` (retained). The `-m` form in step 2 was not run in this exact form; run it once from the Pi or a PC and paste the result.
-> - [ ] Screenshot needed: the MQTT test client with the `demo/pi-demo-1/hello` message from step 2. The existing screenshot below is the project's health report and shows the gateway's EUI in its topic (already public in the repo, but project-specific): replace it.
+> - [ ] Step 3 uses `-m`. I only ran `mosquitto_pub` with `-s` (message from standard input) and `-r` (retained). Run the `-m` form once from the Pi or a PC and paste the result.
+> - [ ] Screenshot needed: MQTT test client showing the `demo/pi-demo-1/hello` message. The screenshot below is my project's health report (gateway EUI in the topic): replace it.
 > - [ ] Screenshot needed: MQTT test client, "Subscribe to a topic" form.
 
 # Publishing MQTT to AWS IoT Core
 
-Send a message from an embedded Linux device to AWS IoT Core and watch it arrive. You need a device with its own certificate and a one-topic policy from [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning): thing `pi-demo-1`, topic `demo/pi-demo-1/hello`, files `device.crt`, `device.key` and `endpoint` in `/etc/demo-iot/`.
+This page shows how I sent one MQTT message from an embedded Linux board to AWS IoT Core and watched it arrive in the AWS console. MQTT is a small publish/subscribe protocol: a device sends a message to a topic on a broker, and the broker passes it to everyone subscribed. AWS IoT Core is Amazon's hosted MQTT broker, an easy way to get board data into the cloud.
 
-## How MQTT works here
+Before you start you need a device identity from [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning): thing `pi-demo-1`, a policy that allows only topic `demo/pi-demo-1/hello`, and the files `device.crt`, `device.key` and `endpoint` in `/etc/demo-iot/`.
 
 ```mermaid
 flowchart LR
-    dev["Device<br/>mosquitto_pub"] -- "1. TLS connect, port 8883,<br/>client ID pi-demo-1, device certificate" --> broker["AWS IoT Core<br/>MQTT broker"]
-    dev -- "2. PUBLISH to demo/pi-demo-1/hello" --> broker
-    broker -- "3. delivers to every subscriber" --> client["MQTT test client<br/>in the AWS console"]
+    dev["Device<br/>mosquitto_pub"] -- "TLS, port 8883,<br/>device certificate" --> broker["AWS IoT Core"]
+    broker -- "same topic" --> client["MQTT test client<br/>(AWS console)"]
 ```
 
-- **Topic**: the message's address, a path like `demo/pi-demo-1/hello`. Subscribers can use wildcards: `demo/+/hello` matches every device.
-- **QoS 1**: the broker acknowledges the message; `mosquitto_pub -q 1` waits for that before it exits, so its exit status tells you whether the message arrived.
-- **Retained**: with `-r`, the broker keeps the last message on that topic and gives it to anyone who subscribes later. Handy for "latest status" messages. The policy then also needs `iot:RetainPublish`.
-- **Client ID**: must match what the policy allows (here the thing name). Two connections with the same client ID kick each other off.
+Terms:
 
-## 1. Put `mosquitto_pub` on the device
+- **Topic**: the message's address, a path like `demo/pi-demo-1/hello`. `+` matches one level when you subscribe, `#` matches the rest.
+- **Client ID**: the name the device connects as. It must match what the policy allows (here the thing name).
+- **QoS 1**: the broker acknowledges the message. `mosquitto_pub -q 1` waits for that, so exit status 0 means the broker has it.
+- **Retained** (`-r`): the broker keeps the last message on the topic for later subscribers. The policy then also needs `iot:RetainPublish`.
 
-In Buildroot, select the **mosquitto** package (`BR2_PACKAGE_MOSQUITTO=y`). You only need its client, so turn the broker off (`# BR2_PACKAGE_MOSQUITTO_BROKER is not set`). Also select **ca-certificates** for the Amazon root CA, and make sure the clock is set by NTP. The project's image has mosquitto 2.0 this way (issue #13).
+## 1. Put `mosquitto_pub` on the board
 
-## 2. Publish one message
+In Buildroot I selected `BR2_PACKAGE_MOSQUITTO=y` and turned the broker off (`# BR2_PACKAGE_MOSQUITTO_BROKER is not set`), since I only needed the client. I also selected `BR2_PACKAGE_CA_CERTIFICATES=y` for the Amazon root CA and set the clock with NTP. My image ended up with mosquitto 2.0.
+
+## 2. Subscribe in the console
+
+1. I opened the AWS IoT console, **Test → MQTT test client**.
+2. Under **Subscribe to a topic** I entered `demo/#` and clicked **Subscribe**.
+
+*Screenshot to add: MQTT test client, "Subscribe to a topic" form.*
+
+## 3. Publish one message
 
 On the device:
 
@@ -41,36 +49,33 @@ mosquitto_pub -h "$(cat $D/endpoint)" -p 8883 \
 echo "exit status $?"
 ```
 
-Exit status 0 means the broker accepted it. You can run the same command from a Linux PC with the same three files: that is the quickest way to test new credentials.
+Exit status 0 means the broker accepted it. The message should appear in the test client with its topic and time. I have not run this exact `-m` form yet; I published with `-s` (message from standard input) and `-r`. I first tested my credentials from a Linux PC (WSL) with the same three files.
 
-## 3. Watch it arrive
+*Screenshot to add: MQTT test client with the `demo/pi-demo-1/hello` message.*
 
-1. AWS IoT console, **MQTT test client** (under Test). *(screenshot needed: subscribe form)*
-2. **Subscribe to a topic**: `demo/#`. Subscribe.
-3. Run step 2 again. The message appears with its topic and time.
-
-This is what a message looked like in the project (gwmon's health report, published every 5 minutes):
+In my project, a daemon called gwmon runs `mosquitto_pub` every 5 minutes with a health report ([details](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue13-health.md)). This is what one of those messages looked like:
 
 ![A JSON message in the AWS IoT MQTT test client](https://raw.githubusercontent.com/cu-ecen-aeld/final-project-sawa9885/main/docs/issue13-mqtt-test-client.png)
 
-From the command line instead, for a retained message:
+## 4. Read a retained message from the command line
+
+If you published with `-r`:
 
 ```bash
 aws iot-data get-retained-message --topic demo/pi-demo-1/hello \
     --endpoint-url "https://$(aws iot describe-endpoint --endpoint-type iot:Data-ATS --query endpointAddress --output text)"
 ```
 
-(The payload comes back base64-encoded.)
+The payload comes back base64-encoded.
 
-## When it does not work
+## What went wrong
 
-| Symptom | Likely cause |
-|---|---|
-| Exit status 7, connection closed right after connecting | The policy does not allow this client ID or this topic. The project saw exactly this when it tried another topic and another client ID. |
-| TLS or certificate error | The device's clock is wrong, or the CA bundle is missing. |
-| "Host name was invalid" | The `endpoint` file has a CR at the end (written on Windows). |
-| Nothing in the test client | You subscribed to a different topic, or you are in a different AWS region in the console. |
+- **Exit status 7, "The connection was lost."** I tried another topic and another client ID on purpose. AWS closed the connection both times because the policy did not allow them.
+- **Endpoint file with a CR at the end.** The Windows AWS CLI wrote the endpoint with a Windows line ending. Strip the CR before using the file on Linux.
+- **TLS fails right after boot.** My Pi has no RTC battery, so the clock is wrong at every cold boot and TLS to AWS IoT Core failed until NTP set the time.
 
-## Doing it from a program
+## Links
 
-To publish regularly, call `mosquitto_pub` from your program or a cron job, or use an MQTT library (for example `libmosquitto`, which the same package installs). The project's daemon runs `mosquitto_pub` as a child process with a time limit, so a slow network can never block its main loop: see [docs/issue13-health.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue13-health.md) if you need that pattern.
+- [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning)
+- [AWS IoT Core on Embedded Linux](DRAFT-AWS-IoT-Core-on-Embedded-Linux)
+- [AWS IoT Core: MQTT](https://docs.aws.amazon.com/iot/latest/developerguide/mqtt.html)
