@@ -67,7 +67,7 @@ To check a card without a board, look at the boot partition on your PC. If there
 
 ## The patch for Buildroot
 
-I sent this patch to the Buildroot mailing list on 2026-12-02, with the three maintainers listed for these files in copy: `[PATCH] configs/raspberrypi5: install the DTB overlays`, Message-ID `20261203034737.431-1-samuelrandolphwalker@gmail.com`. A first post is held for a moderator, so it may take a day to show in the [list archive](https://lists.buildroot.org/pipermail/buildroot/2026-December/subject.html). It has not been reviewed or merged yet.
+I sent this patch to the Buildroot mailing list on 2026-12-02, with the three maintainers listed for these files in copy: [[PATCH RESEND] configs/raspberrypi5: install the DTB overlays](https://lists.buildroot.org/pipermail/buildroot/2026-December/817808.html). It has not been reviewed or merged yet. (My first copy was rejected automatically because the list only accepts mail from subscribers, so subscribe before you send; the confirmation email went to my spam folder.)
 
 This is the change, prepared against Buildroot `master` (commit `a3529b60eb`, 2026-12-02). The option defaults to `y`, so removing the line that turns it off is the whole change, and `make savedefconfig` gives the same file. The patch also adds one sentence to `board/raspberrypi/readme.txt`, which lists the boards that install overlays.
 
