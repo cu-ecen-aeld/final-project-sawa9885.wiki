@@ -68,7 +68,7 @@ To check a card without a board, look at the boot partition on your PC. If there
 
 ## The patch for Buildroot
 
-This is the change I prepared against Buildroot `master` (commit `a3529b60eb`, 2026-12-02). The option defaults to `y`, so removing the line that turns it off is the whole change, and `make savedefconfig` gives the same file.
+This is the change I prepared against Buildroot `master` (commit `a3529b60eb`, 2026-12-02). The option defaults to `y`, so removing the line that turns it off is the whole change, and `make savedefconfig` gives the same file. The patch also adds one sentence to `board/raspberrypi/readme.txt`, which lists the boards that install overlays.
 
 ```diff
 --- a/configs/raspberrypi5_defconfig
@@ -85,7 +85,7 @@ This is the change I prepared against Buildroot `master` (commit `a3529b60eb`, 2
 
 Buildroot takes patches by email to its mailing list, made with `git format-patch` and sent with `git send-email`, each with a `Signed-off-by` line. Its manual has a chapter, "Contributing to Buildroot", that covers this.
 
-**What is tested and what is not.** The cards in the table were repacked from one build, not built one by one. A full build of the stock config with only this change is still running as I write this, and it has not been booted yet.
+**What is tested and what is not.** The cards in the table were repacked from one build, not built one by one. I also built the stock `raspberrypi5_defconfig` of Buildroot 2026.02.3 from scratch with only this change: the build finished, the boot partition has `overlays/` with `bcm2712d0.dtbo` (362 overlay files, under 1 MB, with 7.6 MB still free in the 32 MB partition). That image has not been booted on the board yet. I have no older Pi 5 to confirm that the change does no harm there.
 
 ## What I'd tell another student
 
