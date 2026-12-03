@@ -2,7 +2,6 @@
 >
 > **Sam to review**
 > - [ ] Read once and confirm it matches what you did.
-> - [ ] The patch has not been sent to Buildroot. Decide whether to send it, and add your `Signed-off-by` line first.
 
 # Booting Buildroot on a Raspberry Pi 5
 
@@ -68,7 +67,9 @@ To check a card without a board, look at the boot partition on your PC. If there
 
 ## The patch for Buildroot
 
-This is the change I prepared against Buildroot `master` (commit `a3529b60eb`, 2026-12-02). The option defaults to `y`, so removing the line that turns it off is the whole change, and `make savedefconfig` gives the same file. The patch also adds one sentence to `board/raspberrypi/readme.txt`, which lists the boards that install overlays.
+I sent this patch to the Buildroot mailing list on 2026-12-02, with the three maintainers listed for these files in copy: `[PATCH] configs/raspberrypi5: install the DTB overlays`, Message-ID `20261203034737.431-1-samuelrandolphwalker@gmail.com`. A first post is held for a moderator, so it may take a day to show in the [list archive](https://lists.buildroot.org/pipermail/buildroot/2026-December/subject.html). It has not been reviewed or merged yet.
+
+This is the change, prepared against Buildroot `master` (commit `a3529b60eb`, 2026-12-02). The option defaults to `y`, so removing the line that turns it off is the whole change, and `make savedefconfig` gives the same file. The patch also adds one sentence to `board/raspberrypi/readme.txt`, which lists the boards that install overlays.
 
 ```diff
 --- a/configs/raspberrypi5_defconfig
@@ -83,7 +84,7 @@ This is the change I prepared against Buildroot `master` (commit `a3529b60eb`, 2
  BR2_TARGET_ROOTFS_EXT2=y
 ```
 
-Buildroot takes patches by email to its mailing list, made with `git format-patch` and sent with `git send-email`, each with a `Signed-off-by` line. Its manual has a chapter, "Contributing to Buildroot", that covers this.
+Buildroot takes patches by email to its mailing list, not as merge requests. I made the patch with `git format-patch`, found the people to copy with Buildroot's `utils/get-developers`, and sent it with `git send-email` through Gmail (which needs 2-Step Verification and an app password). Each patch needs a `Signed-off-by` line. The manual's chapter "Contributing to Buildroot" covers all of it.
 
 **What is tested and what is not.** The cards in the table were repacked from one build, not built one by one. I also built the stock `raspberrypi5_defconfig` of Buildroot 2026.02.3 from scratch with only this change: the build finished, the boot partition has `overlays/` with `bcm2712d0.dtbo` (362 overlay files, under 1 MB, with 7.6 MB still free in the 32 MB partition). I flashed that image and it booted on my board on the first try: the green LED showed activity and the root filesystem's mount count went from 0 to 1. So the stock config with this one change boots a D0 board. I have no older Pi 5 to confirm that the change does no harm there.
 
