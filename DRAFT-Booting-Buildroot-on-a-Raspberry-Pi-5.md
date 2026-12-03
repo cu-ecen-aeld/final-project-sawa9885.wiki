@@ -85,7 +85,7 @@ This is the change I prepared against Buildroot `master` (commit `a3529b60eb`, 2
 
 Buildroot takes patches by email to its mailing list, made with `git format-patch` and sent with `git send-email`, each with a `Signed-off-by` line. Its manual has a chapter, "Contributing to Buildroot", that covers this.
 
-**What is tested and what is not.** The cards in the table were repacked from one build, not built one by one. I also built the stock `raspberrypi5_defconfig` of Buildroot 2026.02.3 from scratch with only this change: the build finished, the boot partition has `overlays/` with `bcm2712d0.dtbo` (362 overlay files, under 1 MB, with 7.6 MB still free in the 32 MB partition). That image has not been booted on the board yet. I have no older Pi 5 to confirm that the change does no harm there.
+**What is tested and what is not.** The cards in the table were repacked from one build, not built one by one. I also built the stock `raspberrypi5_defconfig` of Buildroot 2026.02.3 from scratch with only this change: the build finished, the boot partition has `overlays/` with `bcm2712d0.dtbo` (362 overlay files, under 1 MB, with 7.6 MB still free in the 32 MB partition). I flashed that image and it booted on my board on the first try: the green LED showed activity and the root filesystem's mount count went from 0 to 1. So the stock config with this one change boots a D0 board. I have no older Pi 5 to confirm that the change does no harm there.
 
 ## What I'd tell another student
 
