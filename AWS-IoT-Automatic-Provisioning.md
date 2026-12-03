@@ -1,12 +1,6 @@
-> **DRAFT for review.** Not yet ready for the course wiki.
->
-> **Sam to review**
-> - [ ] My function registers a **LoRaWAN gateway** (AWS IoT Core for LoRaWAN). The generic MQTT-thing permissions in step 1 were **not** built or tested. Keep them, or cut them?
-> - [ ] Check that the line on AWS's own fleet provisioning (not used here) is fair and current.
-
 # Automatic provisioning at first boot
 
-Provisioning means giving a device its own identity in AWS IoT Core (Amazon's service that devices connect to): a certificate and private key it uses to log in. [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning) takes a few minutes per device and a person who copies secret files around. I made my device ask the cloud for its own certificate the first time it boots, so the only per-device step is writing the SD card.
+Provisioning means giving a device its own identity in AWS IoT Core (Amazon's service that devices connect to): a certificate and private key it uses to log in. [Manual provisioning](AWS-IoT-Manual-Provisioning) takes a few minutes per device and a person who copies secret files around. I made my device ask the cloud for its own certificate the first time it boots, so the only per-device step is writing the SD card.
 
 | | Manual | Automatic |
 |---|---|---|
@@ -54,12 +48,7 @@ The stack's Resources tab in the CloudFormation console lists seven resources:
 | UrlInvokePermission | AWS::Lambda::Permission |
 | UrlPermission | AWS::Lambda::Permission |
 
-The role allows only what the function does. For a generic MQTT device it would need about these (my role has the LoRaWAN equivalents):
-
-- `iot:CreateKeysAndCertificate`, `iot:UpdateCertificate`, `iot:DeleteCertificate`
-- `iot:CreateThing`, `iot:AttachThingPrincipal`, `iot:AttachPolicy` (on one fixed policy)
-- `iot:DescribeEndpoint`
-- `dynamodb:UpdateItem` on the allow-list, and writing its own log
+The role allows only what the function does: register one gateway with its certificate, and update one row of the allow-list. My function registers a LoRaWAN gateway. For a plain MQTT device it would create a thing and a certificate and attach a policy instead; I did not build that version.
 
 It cannot add fingerprints. Only the flash script does that.
 
@@ -109,6 +98,6 @@ My function registers a LoRaWAN gateway, so it shows up in the console under **M
 
 ## Links
 
-- [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning)
+- [Manual provisioning](AWS-IoT-Manual-Provisioning)
 - Design and full results: [docs/issue10-provisioning.md](https://github.com/cu-ecen-aeld/final-project-sawa9885/blob/main/docs/issue10-provisioning.md)
 - Code: [`provisioning/`](https://github.com/cu-ecen-aeld/final-project-sawa9885/tree/main/provisioning) (function and template)

@@ -1,13 +1,8 @@
-> **DRAFT for review.** Not yet ready for the course wiki.
->
-> **Sam to review**
-> - [ ] Read once and confirm it matches what you did.
-
 # Publishing MQTT to AWS IoT Core
 
 This page shows how I sent one MQTT message from an embedded Linux board to AWS IoT Core and watched it arrive in the AWS console. MQTT is a small publish/subscribe protocol: a device sends a message to a topic on a broker, and the broker passes it to everyone subscribed. AWS IoT Core is Amazon's hosted MQTT broker, an easy way to get board data into the cloud.
 
-Before you start you need a device identity from [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning): thing `pi-demo-1`, a policy that allows only topic `demo/pi-demo-1/hello`, and the files `device.crt`, `device.key` and `endpoint` in `/etc/demo-iot/`.
+Before you start you need a device identity from [Manual provisioning](AWS-IoT-Manual-Provisioning): thing `pi-demo-1`, a policy that allows only topic `demo/pi-demo-1/hello`, and the files `device.crt`, `device.key` and `endpoint` in `/etc/demo-iot/`.
 
 ```mermaid
 flowchart LR
@@ -48,7 +43,7 @@ echo "exit status $?"
 
 `-s` makes the message all of standard input, so I piped it in. Exit status 0 means the broker accepted it. In my project I ran this form with `-r` added, first from a Linux PC (WSL) with the same three files, then from the Pi. Both times exit status was 0 and the message was in AWS IoT Core.
 
-On 2026-12-02 I ran exactly this command from a Linux PC (WSL), with the three files made on the [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning) page. It printed `exit status 0`, and the message showed up in the test client:
+On 2026-12-02 I ran exactly this command from a Linux PC (WSL), with the three files made on the [Manual provisioning](AWS-IoT-Manual-Provisioning) page. It printed `exit status 0`, and the message showed up in the test client:
 
 ![The hello message from pi-demo-1 in the MQTT test client](images/aws-iot-mqtt-hello-received.png)
 
@@ -79,6 +74,6 @@ The payload comes back base64-encoded.
 
 ## Links
 
-- [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning)
-- [AWS IoT Core on Embedded Linux](DRAFT-AWS-IoT-Core-on-Embedded-Linux)
+- [Manual provisioning](AWS-IoT-Manual-Provisioning)
+- [AWS IoT Core on Embedded Linux](AWS-IoT-Core-on-Embedded-Linux)
 - [AWS IoT Core: MQTT](https://docs.aws.amazon.com/iot/latest/developerguide/mqtt.html)

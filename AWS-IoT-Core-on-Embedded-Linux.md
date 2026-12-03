@@ -1,8 +1,3 @@
-> **DRAFT for review.** Not yet ready for the course wiki.
->
-> **Sam to review**
-> - [ ] Read once and confirm it matches what you did. (Prices were checked against the two AWS pricing pages on 2026-12-02.)
-
 # AWS IoT Core on an embedded Linux device
 
 For my final project, [Raspberry Pi 5 LoRaWAN gateway](Project-Overview), I connected a Pi 5 running Buildroot to AWS IoT Core. These pages show what I did, step by step. Where a step was not tried in exactly the form shown, the page says so.
@@ -49,10 +44,10 @@ A device needs one certificate, attached to one thing, with one policy. Getting 
 
 ## The pages, in order
 
-1. [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning): create a thing, certificate and policy by hand and check that one device connects. Start here.
-2. [Automatic provisioning at first boot](DRAFT-AWS-IoT-Automatic-Provisioning): a freshly flashed device asks the cloud for its own credentials.
-3. [Publishing MQTT to AWS IoT Core](DRAFT-Publishing-MQTT-to-AWS-IoT-Core): send a message with `mosquitto_pub` and watch it arrive.
-4. [Remote shell with AWS IoT secure tunneling](DRAFT-Remote-Shell-with-AWS-IoT-Secure-Tunneling): SSH to a device behind someone else's firewall.
+1. [Manual provisioning](AWS-IoT-Manual-Provisioning): create a thing, certificate and policy by hand and check that one device connects. Start here.
+2. [Automatic provisioning at first boot](AWS-IoT-Automatic-Provisioning): a freshly flashed device asks the cloud for its own credentials.
+3. [Publishing MQTT to AWS IoT Core](Publishing-MQTT-to-AWS-IoT-Core): send a message with `mosquitto_pub` and watch it arrive.
+4. [Remote shell with AWS IoT secure tunneling](Remote-Shell-with-AWS-IoT-Secure-Tunneling): SSH to a device behind someone else's firewall.
 
 ## What I'd tell another student
 

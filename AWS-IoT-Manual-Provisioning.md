@@ -1,11 +1,6 @@
-> **DRAFT for review.** Not yet ready for the course wiki.
->
-> **Sam to review**
-> - [ ] Confirm the example names (`pi-demo-1`, `demo/pi-demo-1/hello`) suit the course.
-
 # Manual provisioning
 
-This is how I gave one device its own identity in AWS IoT Core by hand. AWS IoT Core is Amazon's service that devices connect to over MQTT (a small publish/subscribe message protocol). Doing it by hand is fine for a few devices and is a good way to learn; for many devices, see [Automatic provisioning at first boot](DRAFT-AWS-IoT-Automatic-Provisioning).
+This is how I gave one device its own identity in AWS IoT Core by hand. AWS IoT Core is Amazon's service that devices connect to over MQTT (a small publish/subscribe message protocol). Doing it by hand is fine for a few devices and is a good way to learn; for many devices, see [Automatic provisioning at first boot](AWS-IoT-Automatic-Provisioning).
 
 Three things get created in AWS:
 - a **thing**: the device's name in AWS;
@@ -73,7 +68,7 @@ ssh root@<device> 'chmod 700 /etc/demo-iot && chmod 600 /etc/demo-iot/*'
 
 ## 4. Check it works
 
-I published one message from the device and watched it arrive: [Publishing MQTT to AWS IoT Core](DRAFT-Publishing-MQTT-to-AWS-IoT-Core), steps 2 and 3.
+I published one message from the device and watched it arrive: [Publishing MQTT to AWS IoT Core](Publishing-MQTT-to-AWS-IoT-Core), steps 2 and 3.
 
 ## 5. Clean up
 
@@ -93,11 +88,11 @@ Setting a certificate to INACTIVE is also how you revoke a device: its next conn
 ## What went wrong
 
 - The Windows AWS CLI wrote `endpoint` with CR LF line ends. The host name then had a CR on the end and DNS failed with "Host name was invalid". Strip it with `tr -d '\r'`.
-- The device's clock must be right before it connects, or TLS rejects the server. See the [top page](DRAFT-AWS-IoT-Core-on-Embedded-Linux).
+- The device's clock must be right before it connects, or TLS rejects the server. See the [top page](AWS-IoT-Core-on-Embedded-Linux).
 
 ## Links
 
-- [AWS IoT Core on Embedded Linux](DRAFT-AWS-IoT-Core-on-Embedded-Linux)
-- [Automatic provisioning at first boot](DRAFT-AWS-IoT-Automatic-Provisioning)
-- [Publishing MQTT to AWS IoT Core](DRAFT-Publishing-MQTT-to-AWS-IoT-Core)
+- [AWS IoT Core on Embedded Linux](AWS-IoT-Core-on-Embedded-Linux)
+- [Automatic provisioning at first boot](AWS-IoT-Automatic-Provisioning)
+- [Publishing MQTT to AWS IoT Core](Publishing-MQTT-to-AWS-IoT-Core)
 - [AWS IoT Core developer guide](https://docs.aws.amazon.com/iot/latest/developerguide/what-is-aws-iot.html)

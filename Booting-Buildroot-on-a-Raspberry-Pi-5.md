@@ -1,8 +1,3 @@
-> **DRAFT for review.** Not yet ready for the course wiki.
->
-> **Sam to review**
-> - [ ] Read once and confirm it matches what you did.
-
 # Booting Buildroot on a Raspberry Pi 5
 
 If you build Buildroot's stock `raspberrypi5_defconfig` and your Pi 5 never starts Linux, check this first. It was the first problem in my [final project](Project-Overview). I explained it wrongly twice before I found that the fix is one line.

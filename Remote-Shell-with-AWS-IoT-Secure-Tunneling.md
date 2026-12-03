@@ -1,8 +1,3 @@
-> **DRAFT for review.** Not yet ready for the course wiki.
->
-> **Sam to review**
-> - [ ] Read once and confirm it matches what you did. (Checked on 2026-12-02: the $1.00 price is the figure on the Device Management pricing page, and CloudTrail shows the thing was created with the AWS CLI.)
-
 # Remote shell with AWS IoT secure tunneling
 
 I wanted an SSH shell on my board when it sits behind someone else's router, with no port forwarding, no VPN and no open port on the board. AWS IoT secure tunneling does this: the board only makes outgoing connections to AWS, and when I need a shell I open a tunnel in AWS and my SSH traffic goes through it.
@@ -30,7 +25,7 @@ The board still checks my SSH key. A tunnel without the right key only reaches a
 
 ## 1. I created a thing that may only receive tunnel notices
 
-I created a thing (`<device>-tunnel`) with its own certificate, using the AWS CLI as in [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning), and attached this policy. It lets the board connect under its own thing name and listen on its own tunnel topic, nothing else:
+I created a thing (`<device>-tunnel`) with its own certificate, using the AWS CLI as in [Manual provisioning](AWS-IoT-Manual-Provisioning), and attached this policy. It lets the board connect under its own thing name and listen on its own tunnel topic, nothing else:
 
 ```json
 {
