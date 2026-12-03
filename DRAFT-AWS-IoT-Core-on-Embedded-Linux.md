@@ -1,7 +1,7 @@
 > **DRAFT for review.** Not yet ready for the course wiki.
 >
 > **Sam to review**
-> - [ ] Cost section: check the current AWS prices; this page only states the one price the project measured.
+> - [ ] Read once and confirm it matches what you did. (Prices were checked against the two AWS pricing pages on 2026-12-02.)
 
 # AWS IoT Core on an embedded Linux device
 
@@ -56,7 +56,7 @@ A device needs one certificate, attached to one thing, with one policy. Getting 
 
 ## What I'd tell another student
 
-- **Cost.** The one price I measured: $1.00 for each secure tunnel opened (us-east-1), whatever its length. Check [AWS IoT Core pricing](https://aws.amazon.com/iot-core/pricing/) and [Device Management pricing](https://aws.amazon.com/iot-device-management/pricing/), and delete what you create when you are done.
+- **Cost.** For one board this is close to free. In us-east-1 on 2026-12-02: a connected device costs $0.08 per million minutes, LoRaWAN messages cost $2.30 per million, and a new account gets 500,000 messages and 2,250,000 connection minutes free for 12 months. The exception is secure tunneling: $1.00 for each tunnel opened, whatever its length. Prices change, so check [AWS IoT Core pricing](https://aws.amazon.com/iot-core/pricing/) and [Device Management pricing](https://aws.amazon.com/iot-device-management/pricing/), and delete what you create when you are done.
 - **Secrets.** Anyone with the private key can be your device. Add `*.key`, `*.pem` and `*.crt` to `.gitignore`.
 
 ## How these pages were made

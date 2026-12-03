@@ -1,8 +1,7 @@
 > **DRAFT for review.** Not yet ready for the course wiki.
 >
 > **Sam to review**
-> - [ ] Check the $1.00 per tunnel price against the current pricing page.
-> - [ ] The tunneling thing was created with its own certificate and policy; confirm whether that was by CLI or console, and say so in step 1.
+> - [ ] Read once and confirm it matches what you did. (Checked on 2026-12-02: the $1.00 price is the figure on the Device Management pricing page, and CloudTrail shows the thing was created with the AWS CLI.)
 
 # Remote shell with AWS IoT secure tunneling
 
@@ -31,7 +30,7 @@ The board still checks my SSH key. A tunnel without the right key only reaches a
 
 ## 1. I created a thing that may only receive tunnel notices
 
-I created a thing (`<device>-tunnel`) with its own certificate, as in [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning), and attached this policy. It lets the board connect under its own thing name and listen on its own tunnel topic, nothing else:
+I created a thing (`<device>-tunnel`) with its own certificate, using the AWS CLI as in [Manual provisioning](DRAFT-AWS-IoT-Manual-Provisioning), and attached this policy. It lets the board connect under its own thing name and listen on its own tunnel topic, nothing else:
 
 ```json
 {
